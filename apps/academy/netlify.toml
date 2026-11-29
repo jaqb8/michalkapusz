@@ -4,8 +4,9 @@
 [build]
   command = "npm run build -w @kapusz/academy"
   publish = "apps/academy/dist"
-  # Pomija deploy, gdy commit nie dotyka akademii ani wspólnych pakietów.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/academy packages package-lock.json"
+  # Bez cache (pierwszy build, zmiana katalogu, ręczny deploy) Netlify daje CACHED_COMMIT_REF = COMMIT_REF,
+  # więc wtedy zawsze buduje. Pomija deploy, gdy commit nie dotyka akademii ani wspólnych pakietów.
+  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/academy packages package-lock.json"
 
 [build.environment]
   # Astro 7 wymaga Node >= 22.23.4; 24 jest sprawdzone lokalnie.

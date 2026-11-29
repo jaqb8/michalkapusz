@@ -4,8 +4,9 @@
 [build]
   command = "npm run build"
   publish = "dist/client"
-  # Pomija deploy, gdy commit nie dotyka tego katalogu.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+  # Bez cache (pierwszy build, zmiana katalogu, ręczny deploy) Netlify daje CACHED_COMMIT_REF = COMMIT_REF,
+  # więc wtedy zawsze buduje. Pomija deploy, gdy commit nie dotyka tego katalogu.
+  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
 [build.environment]
   NODE_VERSION = "18"
