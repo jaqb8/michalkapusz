@@ -1,16 +1,15 @@
 import { useRef, useState } from "react";
-import { DAYS, TIMES, type AudienceId, type Billing, type FieldErrors, type FormatId, type Quote } from "@kapusz/booking";
+import { DAYS, TIMES, type AudienceId, type Billing, type FieldErrors, type FormatId } from "@kapusz/booking";
 
 interface Props {
   selection: { audience: AudienceId; format: FormatId; billing: Billing };
-  summary: Quote;
 }
 
 type Status = "idle" | "sending" | "sent";
 
 const FIELD_ORDER = ["name", "email", "phone", "consent", "form"] as const;
 
-export function BookingForm({ selection, summary }: Props) {
+export function BookingForm({ selection }: Props) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const startedAt = useRef(Date.now());
@@ -83,9 +82,8 @@ export function BookingForm({ selection, summary }: Props) {
   return (
     <form ref={formRef} className="bf" onSubmit={onSubmit} noValidate>
       <div>
-        <p className="cfg-price-label">Trening próbny</p>
+        <p className="cfg-price-label">Zapis na trening</p>
         <p className="bf-h">Zostaw kontakt.</p>
-        <p className="bf-sub">{summary.summary}</p>
       </div>
 
       <div className="bf-grid">

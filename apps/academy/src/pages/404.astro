@@ -11,7 +11,7 @@ import Chrome from "../components/Chrome.astro";
       <p class="k-lead">Adres nie istnieje albo został przeniesiony.</p>
       <div class="k-actions nf-actions">
         <a class="k-pill" href="/">Strona główna</a>
-        <a class="k-link" href="/#cennik">Cennik <span class="k-chev">›</span></a>
+        <a class="k-link" href="/#cennik">Cennik <span class="k-chev" aria-hidden="true">→</span></a>
       </div>
     </section>
   </Chrome>
@@ -35,5 +35,11 @@ import Chrome from "../components/Chrome.astro";
   .nf-actions {
     margin-top: 32px;
     justify-content: center;
+  }
+
+  @media (max-width: 720px) {
+    .nf {
+      padding: 88px var(--k-gutter);
+    }
   }
 </style>

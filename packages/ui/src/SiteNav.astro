@@ -1,5 +1,6 @@
 ---
-import logoMark from "@kapusz/brand/assets/logo-mark.webp";
+import defaultLogoMark from "@kapusz/brand/assets/logo-mark.webp";
+import { contact, social } from "@kapusz/brand/contact";
 
 export interface NavLink {
   href: string;
@@ -8,6 +9,14 @@ export interface NavLink {
 
 interface Props {
   brand: string;
+  /** Znak marki; domyślnie znak akademii ze wspólnego pakietu brand. */
+  logoMark?: ImageMetadata;
+  /** Wysokość znaku w px. */
+  logoHeight?: number;
+  /** Chowa przycisk CTA z paska na telefonie (zostaje w wysuwanym menu). */
+  hideCtaOnMobile?: boolean;
+  /** Na telefonie pasek chowa się na samej górze strony i wyjeżdża przy przewijaniu. */
+  hideAtTopOnMobile?: boolean;
   homeHref: string;
   links: NavLink[];
   cta: NavLink;
@@ -15,16 +24,16 @@ interface Props {
   currentPath?: string;
 }
 
-const { brand, homeHref, links, cta, currentPath } = Astro.props;
+const { brand, homeHref, links, cta, currentPath, logoMark = defaultLogoMark, logoHeight = 24, hideCtaOnMobile = false, hideAtTopOnMobile = false } = Astro.props;
 const normalize = (path: string) => path.replace(/\/$/, "") || "/";
 const isCurrent = (href: string) =>
   currentPath !== undefined && !href.includes("#") && normalize(href) === normalize(currentPath);
 ---
 
-<header class="nav" data-nav>
+<header class:list={["nav", { "nav--reveal": hideAtTopOnMobile }]} data-nav>
   <div class="nav-in">
     <a href={homeHref} class="nav-brand">
-      <img src={logoMark.src} width={logoMark.width} height={logoMark.height} alt="" class="nav-mark" />
+      <img src={logoMark.src} width={logoMark.width} height={logoMark.height} alt="" class="nav-mark" style={`height: ${logoHeight}px`} />
       <span class="nav-brandtxt">{brand}</span>
     </a>
     <nav class="nav-links" aria-label="Główna">
@@ -37,25 +46,51 @@ const isCurrent = (href: string) =>
       }
     </nav>
     <div class="nav-right">
-      <a class="k-pill k-pill--sm" href={cta.href}>{cta.label}</a>
-      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Otwórz menu">
+      <a class:list={["k-pill k-pill--sm nav-cta", { "nav-cta--desktop": hideCtaOnMobile }]} href={cta.href}>{cta.label}</a>
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-drawer" aria-label="Otwórz menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <path class="nav-l1" d="M4 8h16"></path>
-          <path class="nav-l2" d="M4 16h16"></path>
+          <path d="M4 8h16"></path>
+          <path d="M4 16h16"></path>
         </svg>
       </button>
     </div>
   </div>
-  <nav id="nav-menu" class="nav-menu" aria-label="Menu mobilne" hidden>
-    {
-      links.map((link) => (
-        <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
-          {link.label}
-        </a>
-      ))
-    }
-  </nav>
 </header>
+
+<!-- Panel jest poza <header>: backdrop-filter paska tworzy blok zawierający dla position: fixed. -->
+<div id="nav-drawer" class="drawer" data-nav-drawer>
+  <div class="drawer-scrim" data-nav-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="drawer-head">
+      <span class="k-eyebrow">Menu</span>
+      <button type="button" class="drawer-close" data-nav-close aria-label="Zamknij menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+    <nav class="drawer-links" aria-label="Menu mobilne">
+      {
+        links.map((link, i) => (
+          <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined} style={`--i: ${i}`}>
+            <span class="drawer-num">{String(i + 1).padStart(2, "0")}</span>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="drawer-foot">
+      <a class="k-pill drawer-cta" href={cta.href}>{cta.label}</a>
+      <div class="drawer-meta">
+        <a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a>
+        <span class="drawer-social">
+          <a href={social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href={social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
 
 <style>
   .nav {
@@ -84,16 +119,20 @@ const isCurrent = (href: string) =>
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
     text-decoration: none;
+    min-width: 44px;
     min-height: 44px;
   }
 
   .nav-mark {
-    height: 24px;
+    flex-shrink: 0;
     width: auto;
   }
 
   .nav-brandtxt {
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 15px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -107,8 +146,7 @@ const isCurrent = (href: string) =>
     color: var(--k-gray-300);
   }
 
-  .nav-links a,
-  .nav-menu a {
+  .nav-links a {
     text-decoration: none;
     transition: color 0.2s;
   }
@@ -136,44 +174,200 @@ const isCurrent = (href: string) =>
     cursor: pointer;
   }
 
-  .nav-toggle path {
-    transition: transform 0.3s var(--k-ease-out);
-    transform-origin: center;
+  /* Panel mobilny wysuwany z prawej. */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    visibility: hidden;
+    transition: visibility 0s linear 0.5s;
   }
 
-  .nav[data-open] .nav-l1 {
-    transform: translateY(4px) rotate(45deg);
+  .drawer[data-open] {
+    visibility: visible;
+    transition-delay: 0s;
   }
 
-  .nav[data-open] .nav-l2 {
-    transform: translateY(-4px) rotate(-45deg);
+  .drawer-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.4s var(--k-ease-out);
   }
 
-  .nav-menu {
+  .drawer[data-open] .drawer-scrim {
+    opacity: 1;
+  }
+
+  .drawer-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(86vw, 380px);
     display: flex;
     flex-direction: column;
-    padding: 8px var(--k-gutter) 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0 var(--k-gutter) calc(28px + env(safe-area-inset-bottom));
+    background: var(--k-night);
+    border-left: 1px solid var(--k-line-dark);
+    color: var(--k-snow);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    transition: transform 0.5s var(--k-ease-out);
   }
 
-  .nav-menu[hidden] {
-    display: none;
+  .drawer[data-open] .drawer-panel {
+    transform: none;
   }
 
-  .nav-menu a {
-    padding: 14px 0;
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--k-nav-h);
+    border-bottom: 1px solid var(--k-line-dark);
+  }
+
+  .drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+    border: 0;
+    background: none;
+    color: var(--k-snow);
+    cursor: pointer;
+  }
+
+  .drawer-links {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0 32px;
+  }
+
+  .drawer-links a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-decoration: none;
+    opacity: 0;
+    transform: translateX(28px);
+    transition:
+      color 0.2s,
+      opacity 0.45s var(--k-ease-out),
+      transform 0.6s var(--k-ease-out);
   }
 
-  .nav-menu a[aria-current="page"] {
+  .drawer[data-open] .drawer-links a {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s, calc(0.12s + var(--i) * 0.05s), calc(0.12s + var(--i) * 0.05s);
+  }
+
+  .drawer-links a:hover,
+  .drawer-links a[aria-current="page"] {
     color: var(--k-accent);
+  }
+
+  .drawer-num {
+    min-width: 2ch;
+    font-size: var(--k-text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--k-tracking-eyebrow);
+    color: var(--k-gray-500);
+  }
+
+  .drawer-foot {
+    margin-top: auto;
+    display: grid;
+    gap: 20px;
+  }
+
+  .drawer-cta {
+    width: 100%;
+  }
+
+  .drawer-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--k-gray-400);
+  }
+
+  .drawer-social {
+    display: flex;
+    gap: 16px;
+  }
+
+  .drawer-meta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .drawer-meta a:hover {
+    color: var(--k-snow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer-scrim,
+    .drawer-panel,
+    .drawer-links a {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }
+
+  @media (min-width: 821px) {
+    .drawer {
+      display: none;
+    }
+  }
+
+  /* Wysuwanie sterowane przewijaniem: schowany na górze, w pełni widoczny po 60 px.
+     Przeglądarki bez scroll-driven animations pokazują pasek zawsze. */
+  @supports (animation-timeline: scroll()) {
+    @media (max-width: 820px) {
+      .nav--reveal {
+        animation: nav-reveal linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 60px;
+      }
+    }
+  }
+
+  @keyframes nav-reveal {
+    from {
+      translate: 0 -100%;
+    }
+    to {
+      translate: 0 0;
+    }
   }
 
   @media (max-width: 820px) {
     .nav-links {
+      display: none;
+    }
+
+    .nav-cta--desktop {
       display: none;
     }
 
@@ -182,7 +376,8 @@ const isCurrent = (href: string) =>
     }
   }
 
-  @media (max-width: 400px) {
+  /* Na telefonie wystarczy znak marki: napis nie może wchodzić pod przycisk CTA. */
+  @media (max-width: 560px) {
     .nav-brandtxt {
       display: none;
     }
@@ -190,27 +385,32 @@ const isCurrent = (href: string) =>
 </style>
 
 <script>
-  for (const nav of document.querySelectorAll<HTMLElement>("[data-nav]")) {
-    const toggle = nav.querySelector<HTMLButtonElement>("[data-nav-toggle]");
-    const menu = nav.querySelector<HTMLElement>(".nav-menu");
-    if (!toggle || !menu) continue;
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>("[data-nav-toggle]")) {
+    const drawer = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+    if (!drawer) continue;
+    const closeButton = drawer.querySelector<HTMLButtonElement>(".drawer-close");
+    const isOpen = () => drawer.hasAttribute("data-open");
 
-    const setOpen = (open: boolean) => {
-      menu.hidden = !open;
-      nav.toggleAttribute("data-open", open);
+    const setOpen = (open: boolean, { restoreFocus = true } = {}) => {
+      drawer.toggleAttribute("data-open", open);
+      document.documentElement.style.overflow = open ? "hidden" : "";
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Zamknij menu" : "Otwórz menu");
+      if (open) closeButton?.focus({ preventScroll: true });
+      else if (restoreFocus) toggle.focus({ preventScroll: true });
     };
 
-    toggle.addEventListener("click", () => setOpen(menu.hidden));
-    menu.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("a")) setOpen(false);
+    toggle.addEventListener("click", () => setOpen(true));
+    drawer.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("[data-nav-close]")) setOpen(false);
+      else if (target.closest("a")) setOpen(false, { restoreFocus: false });
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !menu.hidden) {
-        setOpen(false);
-        toggle.focus();
-      }
+      if (event.key === "Escape" && isOpen()) setOpen(false);
+    });
+    // Po przejściu na szeroki ekran panel jest ukryty, więc nie może blokować przewijania.
+    matchMedia("(min-width: 821px)").addEventListener("change", (event) => {
+      if (event.matches && isOpen()) setOpen(false, { restoreFocus: false });
     });
   }
 </script>

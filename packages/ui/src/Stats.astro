@@ -13,13 +13,15 @@ export interface Stat {
 
 interface Props {
   items: Stat[];
+  /** Odstęp nad statystykami, gdy sekcja nie stoi pod innym tekstem (np. zaraz pod hero). */
+  spaced?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, spaced = false } = Astro.props;
 ---
 
-<section class="k-dark">
-  <div class="stats rv kids">
+<section class="k-dark k-lines">
+  <div class:list={["stats rv kids", { "stats--spaced": spaced }]}>
     {
       items.map((stat) => (
         <div class="stat">
@@ -30,9 +32,19 @@ const { items } = Astro.props;
                 {stat.value}
                 {stat.suffix}
               </span>
-              <span aria-hidden="true">
-                <span class="cnt" style={`--to: ${stat.value}`} />
-                {stat.suffix && <span class="stat-suffix">{stat.suffix}</span>}
+              <span class="stat-tiles" aria-hidden="true">
+                {String(stat.value)
+                  .split("")
+                  .map((digit, i) => (
+                    <span class="stat-tile" style={`--d: ${i}`}>
+                      {digit}
+                    </span>
+                  ))}
+                {stat.suffix && (
+                  <span class="stat-tile stat-tile--accent" style={`--d: ${String(stat.value).length}`}>
+                    {stat.suffix}
+                  </span>
+                )}
               </span>
             </div>
             {stat.licences && (
@@ -60,6 +72,7 @@ const { items } = Astro.props;
   </div>
 </section>
 
+
 <style>
   .stats {
     max-width: var(--k-container);
@@ -70,9 +83,24 @@ const { items } = Astro.props;
     gap: 48px 40px;
   }
 
+  .stats--spaced {
+    padding-top: 150px;
+  }
+
   .stat {
     position: relative;
-    padding-top: 26px;
+    padding-top: 30px;
+  }
+
+  /* Znak „T”: kreska nad statystyką kończy się pionową linią jak środkowa linia kortu. */
+  .stat::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -9px;
+    width: 2px;
+    height: 10px;
+    background: var(--k-tee);
   }
 
   .stat-hair {
@@ -88,12 +116,51 @@ const { items } = Astro.props;
     gap: 18px;
   }
 
+  /* Liczby na kafelkach jak na klubowej tablicy wyników; przy wejściu sekcji kafelki raz się przewracają. */
   .stat-num {
-    font-size: 136px;
+    font-size: 74px;
   }
 
-  .stat-suffix {
-    color: var(--k-accent);
+  .stat-tiles {
+    display: flex;
+    gap: 4px;
+    perspective: 400px;
+  }
+
+  .stat-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 0.7em;
+    height: 1.16em;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #211e1b 0 50%, #191714 50% 100%);
+    line-height: 1;
+    transition:
+      transform 0.8s var(--k-ease-out),
+      opacity 0.4s;
+    transition-delay: calc(0.25s + var(--d) * 0.08s);
+  }
+
+  /* Szczelina między połówkami kafelka. */
+  .stat-tile::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .stat-tile--accent {
+    background: var(--k-accent);
+    color: var(--k-accent-ink);
+  }
+
+  :global(.armed) .stats:not(.in) .stat-tile {
+    opacity: 0;
+    transform: rotateX(-90deg);
   }
 
   .stat-badges {
@@ -116,17 +183,59 @@ const { items } = Astro.props;
 
   .stat-label {
     margin: 16px 0 0;
-    font-family: var(--k-font-mono);
     font-size: 12px;
-    line-height: 1.5;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: var(--k-tracking-eyebrow);
     text-transform: uppercase;
     color: var(--k-gray-500);
   }
 
+  /* Na telefonie dwie kolumny zamiast czterech wierszy jeden pod drugim. */
   @media (max-width: 720px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px 20px;
+      padding-bottom: 96px;
+    }
+
+    .stats--spaced {
+      padding-top: 88px;
+    }
+
+    .stat {
+      padding-top: 20px;
+    }
+
+    .stat-row {
+      gap: 10px;
+    }
+
     .stat-num {
-      font-size: 112px;
+      font-size: min(10vw, 48px);
+    }
+
+    .stat-tiles {
+      gap: 3px;
+    }
+
+    .stat-badges {
+      gap: 6px;
+      padding-bottom: 4px;
+    }
+
+    .stat-badge {
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .stat-badge img {
+      height: 24px;
+    }
+
+    .stat-label {
+      margin-top: 12px;
+      letter-spacing: 0.04em;
     }
   }
 </style>

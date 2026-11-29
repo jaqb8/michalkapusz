@@ -7,6 +7,12 @@ export const SESSION_MINUTES = 60;
 export const MULTISPORT_DISCOUNT = 15;
 export const PACK_SIZE = 10;
 
+/**
+ * Cena godziny kortu w zł. TODO: uzupełnić; dopóki jest null, ceny pokazują tylko udział
+ * w koszcie kortu („¼ ceny kortu”), a po uzupełnieniu kwotę za osobę.
+ */
+export const COURT_PRICE: number | null = null;
+
 export const AUDIENCES = [
   {
     id: "child",
@@ -50,6 +56,8 @@ export interface Format {
   /** Cena za osobę za jeden trening. */
   price: number;
   court: string;
+  /** Część ceny kortu płacona przez jedną osobę. */
+  courtShare: number;
   pack?: Pack;
 }
 
@@ -61,6 +69,7 @@ export const FORMATS = [
     players: 4,
     price: 50,
     court: "¼ ceny kortu",
+    courtShare: 1 / 4,
   },
   {
     id: "group3",
@@ -69,6 +78,7 @@ export const FORMATS = [
     players: 3,
     price: 60,
     court: "⅓ ceny kortu",
+    courtShare: 1 / 3,
   },
   {
     id: "duo",
@@ -77,6 +87,7 @@ export const FORMATS = [
     players: 2,
     price: 75,
     court: "½ ceny kortu",
+    courtShare: 1 / 2,
     pack: { price: 700, perSession: 70, saving: 50 },
   },
   {
@@ -86,6 +97,7 @@ export const FORMATS = [
     players: 1,
     price: 120,
     court: "pełna cena kortu",
+    courtShare: 1,
     pack: { price: 1100, perSession: 110, saving: 100 },
   },
 ] as const satisfies readonly Format[];
@@ -108,6 +120,11 @@ export function getFormat(id: FormatId): Format {
   const format = FORMATS.find((f) => f.id === id);
   if (!format) throw new Error(`Unknown format: ${id}`);
   return format;
+}
+
+/** Koszt kortu za osobę: kwota, gdy znana jest cena kortu, w przeciwnym razie udział („¼ ceny kortu”). */
+export function courtLabel(format: Format, courtPrice: number | null = COURT_PRICE) {
+  return courtPrice === null ? format.court : `${Math.round(courtPrice * format.courtShare)} zł za kort`;
 }
 
 export function canBuyPack(formatId: FormatId) {
@@ -139,7 +156,7 @@ export function quote(input: { audience: AudienceId; format: FormatId; billing: 
     ? `zł${perPerson} · pakiet ${PACK_SIZE} treningów`
     : `zł${perPerson} za trening`;
   const note =
-    (pack ? `${pack.perSession} zł za trening · oszczędzasz ${pack.saving} zł · ` : "") + `+ ${format.court}`;
+    (pack ? `${pack.perSession} zł za trening · oszczędzasz ${pack.saving} zł · ` : "") + `+ ${courtLabel(format)}`;
 
   return {
     title: `${audience.program} · ${format.name}`,
@@ -149,6 +166,6 @@ export function quote(input: { audience: AudienceId; format: FormatId; billing: 
     note,
     players: format.players,
     billing: pack ? "pack10" : "single",
-    summary: `${format.longName} · ${pack ? `pakiet ${PACK_SIZE} treningów` : "pojedynczy trening"} · ${price} zł${perPerson} + ${format.court}`,
+    summary: `${format.longName} · ${pack ? `pakiet ${PACK_SIZE} treningów` : "pojedynczy trening"} · ${price} zł${perPerson} + ${courtLabel(format)}`,
   };
 }

@@ -76,12 +76,12 @@ textarea {
 
 @media (max-width: 720px) {
   .k-section {
-    padding-block: 110px;
+    padding-block: 88px;
   }
 }
 
 .k-light {
-  background: var(--k-white);
+  background: var(--k-paper);
   color: var(--k-ink);
 }
 
@@ -99,11 +99,28 @@ textarea {
 
 .k-eyebrow {
   margin: 0;
-  font-family: var(--k-font-mono);
   font-size: var(--k-text-eyebrow);
+  font-weight: 600;
   letter-spacing: var(--k-tracking-eyebrow);
   text-transform: uppercase;
   color: var(--k-gray-500);
+}
+
+/* Znak „T” z kortu (linia serwisu i linia środkowa) przed etykietą sekcji. */
+.k-tee {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.k-tee::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 10px;
+  background:
+    linear-gradient(var(--k-tee), var(--k-tee)) 50% 100% / 2px 100% no-repeat,
+    linear-gradient(var(--k-tee), var(--k-tee)) 0 100% / 100% 2px no-repeat;
 }
 
 .k-dark .k-eyebrow--accent,
@@ -114,6 +131,17 @@ textarea {
 .k-light .k-eyebrow,
 .k-snow .k-eyebrow {
   color: var(--k-gray-600);
+}
+
+/* Cienkie znaki w kolorze akcentu: na jasnym tle o ton ciemniejsze, żeby były widoczne. */
+:root,
+.k-dark {
+  --k-tee: var(--k-accent);
+}
+
+.k-light,
+.k-snow {
+  --k-tee: var(--k-accent-deep);
 }
 
 .k-h1 {
@@ -193,9 +221,17 @@ textarea {
 }
 
 .k-pill--sm {
+  position: relative;
   min-height: 32px;
   padding: 0 16px;
   font-size: 13px;
+}
+
+/* Mały przycisk wygląda na 32 px, ale łapie dotyk w obszarze 44 px. */
+.k-pill--sm::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
 }
 
 .k-pill--ink {
@@ -207,7 +243,7 @@ textarea {
 .k-pill--ghost {
   background: transparent;
   color: var(--k-snow);
-  border: 1px solid rgba(245, 245, 247, 0.4);
+  border: 1px solid rgba(244, 241, 236, 0.4);
   font-weight: 500;
 }
 
@@ -217,9 +253,14 @@ textarea {
   transform: none;
 }
 
+/* Link tekstowy: podkreślenie w kolorze akcentu i strzałka zamiast chevronu. */
 .k-link {
   font-size: 17px;
-  text-decoration: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--k-tee);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 .k-link .k-chev {
@@ -228,7 +269,16 @@ textarea {
 }
 
 .k-link:hover .k-chev {
-  transform: translateX(3px);
+  transform: translateX(4px);
+}
+
+@media (pointer: coarse) {
+  .k-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-height: 44px;
+  }
 }
 
 .k-actions {
@@ -276,9 +326,35 @@ textarea {
   animation: k-grain 0.9s steps(5) infinite;
 }
 
-.k-grain--lg {
-  background-size: 448px 448px;
-  opacity: 0.55;
+/* ---------- Faktura ---------- */
+
+/* Światło reflektora z góry ciemnej sekcji, jak nad kortem na stadionie. */
+.k-spot {
+  background-image: radial-gradient(ellipse 70% 520px at 50% 0, rgba(214, 226, 255, 0.11), rgba(214, 226, 255, 0) 100%);
+  background-repeat: no-repeat;
+}
+
+/* Blade linie kortu w perspektywie u dołu sekcji, wygaszane ku górze. */
+.k-lines {
+  position: relative;
+  isolation: isolate;
+}
+
+.k-lines::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: -1;
+  width: min(1180px, 150%);
+  aspect-ratio: 590 / 420;
+  max-height: 85%;
+  translate: -50% 0;
+  background: url("../assets/court-lines.svg") center bottom / contain no-repeat;
+  opacity: 0.09;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 35%, transparent 100%);
+  pointer-events: none;
 }
 
 /* ---------- Ujawnianie przy przewijaniu ----------
@@ -377,7 +453,7 @@ textarea {
 }
 
 .armed .rv:not(.in) .w {
-  color: #3a3a3c !important;
+  color: #3b3835 !important;
 }
 
 /* Zdjęcia odsłaniane od dołu */
@@ -447,39 +523,6 @@ textarea {
 
 .armed .rv:not(.in) .hair {
   transform: scaleX(0);
-}
-
-/* Licznik: liczy od zera, gdy sekcja wjedzie na ekran */
-@property --n {
-  syntax: "<integer>";
-  initial-value: 0;
-  inherits: false;
-}
-
-@keyframes k-count {
-  from {
-    --n: 0;
-  }
-  to {
-    --n: var(--to);
-  }
-}
-
-.cnt {
-  --n: var(--to);
-  counter-reset: n var(--n);
-}
-
-.cnt::after {
-  content: counter(n);
-}
-
-.armed .rv:not(.in) .cnt {
-  --n: 0;
-}
-
-.armed .rv.in .cnt {
-  animation: k-count 2.2s var(--k-ease-out) 0.3s both;
 }
 
 @media (prefers-reduced-motion: reduce) {

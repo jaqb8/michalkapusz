@@ -10,16 +10,17 @@ const home = Astro.url.pathname === "/" ? "" : "/";
 
 <SiteNav
   brand="Kapusz Tennis Academy"
+  hideCtaOnMobile
+  hideAtTopOnMobile={home === ""}
   homeHref="/"
   currentPath={Astro.url.pathname}
   links={[
     { href: `${home}#zespol`, label: "Zespół" },
-    { href: `${home}#metoda`, label: "Metoda" },
-    { href: `${home}#cennik`, label: "Cennik" },
+    { href: "/cennik", label: "Cennik" },
     { href: `${home}#turnieje`, label: "Turnieje" },
     { href: `${home}#kontakt`, label: "Kontakt" },
   ]}
-  cta={{ href: `${home}#cennik`, label: "Trening próbny" }}
+  cta={{ href: `${home}#cennik`, label: "Zapisz się" }}
 />
 
 <main>
@@ -33,18 +34,18 @@ const home = Astro.url.pathname === "/" ? "" : "/";
       title: "Akademia",
       links: [
         { href: `${home}#zespol`, label: "Zespół" },
-        { href: `${home}#metoda`, label: "Metoda" },
         { href: `${home}#turnieje`, label: "Turnieje" },
-        { href: sites.tenis, label: "kapusz-tenis.pl" },
+        { href: sites.tenis, label: "kapusz-tennis.pl" },
       ],
     },
     {
       title: "Treningi",
       links: [
-        { href: `${home}#cennik`, label: "Cennik" },
-        { href: `${home}#cennik`, label: "Trening próbny" },
+        { href: "/cennik", label: "Cennik" },
+        { href: `${home}#cennik`, label: "Zapisy" },
         { label: "Multisport" },
         { href: "/polityka-prywatnosci/", label: "Polityka prywatności" },
+        { href: "#cookies", label: "Ustawienia cookies" },
       ],
     },
     {

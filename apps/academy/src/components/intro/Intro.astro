@@ -1,0 +1,571 @@
+---
+/**
+ * Intro raz na sesję przeglądarki (pierwsze wejście na stronę główną), wpięte w hero: w ciemności zapala się
+ * neonowy szyld (najpierw K, piłka wpada na swoje miejsce, potem napis), a gdy zdjęcia są gotowe,
+ * kamera odjeżdża od szyldu do całej sceny. Neon ląduje dokładnie na szyldzie budynku ze zdjęcia
+ * tła (.sign-anchor w Hero.astro) i przechodzi w jego delikatny blask, a po drodze wchodzą trenerzy i tekst.
+ *
+ * Całość trwa ok. 3,5 s: 1,95 s zapalania i 1,55 s odjazdu (dłużej tylko, gdy zdjęcia jeszcze się ładują).
+ *
+ * Skrypt inline dodaje <html class="ki-on ki-hold ki-intro"> przed pierwszym malowaniem;
+ * bez JS, przy "ogranicz ruch", przy wejściu z odnośnikiem do sekcji (#cennik)
+ * i przy kolejnym wejściu w tej samej sesji strona startuje normalnie.
+ */
+import { BALL, LETTERS, LINE_LEFT, LINE_RIGHT, STEM, STROKE, SUBTITLE } from "./logo-paths";
+import { SIGN_LAYOUTS, VIEW_BOXES, type NeonPartId } from "./neon-layout";
+
+const PATHS: Record<NeonPartId, string> = {
+  stem: STEM,
+  stroke: STROKE,
+  ball: BALL,
+  sub: SUBTITLE,
+  lineL: LINE_LEFT,
+  lineR: LINE_RIGHT,
+  l0: LETTERS[0],
+  l1: LETTERS[1],
+  l2: LETTERS[2],
+  l3: LETTERS[3],
+  l4: LETTERS[4],
+  l5: LETTERS[5],
+};
+
+// Kolejność płynnego rozświetlenia: kolor rurki, początek (s) i czas przejścia (s).
+const TUBES: { id: NeonPartId; tone: "white" | "beige"; at: number; dur: number }[] = [
+  { id: "stem", tone: "white", at: 0.2, dur: 1 },
+  { id: "stroke", tone: "beige", at: 0.45, dur: 1 },
+  ...[0, 1, 2, 3, 4, 5].map((i) => ({ id: `l${i}` as NeonPartId, tone: "white" as const, at: 0.8 + i * 0.04, dur: 0.9 })),
+  { id: "lineL", tone: "beige", at: 0.95, dur: 0.9 },
+  { id: "sub", tone: "beige", at: 1, dur: 0.9 },
+  { id: "lineR", tone: "beige", at: 0.95, dur: 0.9 },
+];
+const BALL_AT = 0.75;
+// Piłka dotyka szyldu w 40% spadku (kn-drop).
+const BALL_DROP = 0.85;
+
+const box = ([l, t, w, h]: [number, number, number, number]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+const variants = ["desktop", "mobile"] as const;
+---
+
+<script is:inline>
+  // Przed pierwszym malowaniem, żeby hero nie mignęło przed intro.
+  // ki-on ukrywa nawigację i resztę strony, ki-hold wstrzymuje animacje hero, ki-intro trwa do końca intro.
+  // Wejście z odnośnikiem do sekcji (np. /#cennik) pomija intro, żeby od razu pokazać tę sekcję.
+  // Intro gra raz na sesję: znacznik w sessionStorage znika po zamknięciu karty.
+  // Znacznik powstaje dopiero, gdy intro naprawdę gra; /?intro odtwarza je ponownie.
+  {
+    const toSection = location.hash.length > 1 && location.hash !== "#top";
+    const replay = new URLSearchParams(location.search).has("intro");
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("kapusz-intro") === "1";
+    } catch {}
+    if ((replay || !seen) && !toSection && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("ki-on", "ki-hold", "ki-intro");
+      try {
+        sessionStorage.setItem("kapusz-intro", "1");
+      } catch {}
+    }
+  }
+</script>
+
+<div id="kn" class="kn" aria-hidden="true">
+  <svg class="kn-defs" width="0" height="0" focusable="false">
+    <defs>
+      {Object.entries(PATHS).map(([id, d]) => <path id={`kn-${id}`} d={d} fill-rule="evenodd" />)}
+    </defs>
+  </svg>
+
+  {
+    variants.map((v) => (
+      <div class={`kn-sign kn-sign--${v}`}>
+        <span class="kn-bloom" />
+        {TUBES.map((tube) => (
+          <div
+            class={`kn-part kn-${tube.id} kn--${tube.tone}`}
+            style={`${box(SIGN_LAYOUTS[v].parts[tube.id])};--at:${tube.at}s;--dur:${tube.dur}s`}
+          >
+            <svg class="kn-tube" viewBox={VIEW_BOXES[tube.id]} preserveAspectRatio="none">
+              <use href={`#kn-${tube.id}`} />
+            </svg>
+            <svg class="kn-lit" viewBox={VIEW_BOXES[tube.id]} preserveAspectRatio="none">
+              <use href={`#kn-${tube.id}`} />
+            </svg>
+          </div>
+        ))}
+        <span class="kn-impact" style={`${box(SIGN_LAYOUTS[v].parts.ball)};--at:${BALL_AT + BALL_DROP * 0.4}s`} />
+        <div class="kn-part kn-ball kn--beige" style={`${box(SIGN_LAYOUTS[v].parts.ball)};--at:${BALL_AT}s;--drop:${BALL_DROP}s`}>
+          <div class="kn-drop">
+            <svg class="kn-lit" viewBox={VIEW_BOXES.ball} preserveAspectRatio="none">
+              <use href="#kn-ball" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+
+  <div class="kn-progress"><span></span></div>
+</div>
+
+<style is:global>
+  /* Globalne, bo dotyczą <html>, nawigacji i animacji hero w innych komponentach. */
+  .kn {
+    display: none;
+  }
+
+  .kn.is-active {
+    display: block;
+  }
+
+  html.ki-on {
+    overflow: hidden;
+  }
+
+  /* Miejsce na pasek przewijania od początku, żeby scena nie przeskoczyła, gdy blokada zniknie. */
+  html.ki-intro {
+    scrollbar-gutter: stable;
+  }
+
+  html.ki-on .nav,
+  html.ki-on #top ~ *,
+  html.ki-on .foot {
+    opacity: 0;
+  }
+
+  /* Wskaźnik przewijania ma przezroczystość z animacji przewijania, więc chowa go visibility. */
+  html.ki-on .scene .cue-wrap {
+    visibility: hidden;
+  }
+
+  html.ki-intro .nav,
+  html.ki-intro #top ~ *,
+  html.ki-intro .foot {
+    transition: opacity 0.9s var(--k-ease-out);
+  }
+
+  /* Hero czeka na odjazd kamery (skrypt potem przewija jego animacje do przodu). */
+  html.ki-hold .scene,
+  html.ki-hold .scene * {
+    animation-play-state: paused !important;
+  }
+</style>
+
+<style>
+  .kn {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    cursor: pointer;
+  }
+
+  .kn.is-handed {
+    pointer-events: none;
+  }
+
+  .kn-defs {
+    position: absolute;
+  }
+
+  /* ---------- Szyld ---------- */
+
+  .kn-sign {
+    position: absolute;
+    display: none;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+
+  .kn-sign--desktop {
+    display: block;
+  }
+
+  @media (max-width: 600px) {
+    .kn-sign--desktop {
+      display: none;
+    }
+
+    .kn-sign--mobile {
+      display: block;
+    }
+  }
+
+  /* Ciepła poświata na elewacji wokół zapalonego neonu. */
+  .kn-bloom {
+    position: absolute;
+    inset: -45% -22%;
+    background: radial-gradient(closest-side, rgba(255, 214, 170, 0.12), rgba(255, 214, 170, 0) 100%);
+    opacity: 0;
+    animation: kn-fade 1.3s var(--k-ease-out) 0.25s forwards;
+  }
+
+  .kn-part {
+    position: absolute;
+  }
+
+  .kn-part svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Zgaszona rurka: ciemne szkło z cienką krawędzią. */
+  .kn-tube {
+    fill: rgba(255, 246, 236, 0.05);
+    stroke: rgba(255, 246, 236, 0.12);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .kn--beige .kn-tube {
+    fill: rgba(214, 178, 146, 0.07);
+    stroke: rgba(214, 178, 146, 0.16);
+  }
+
+  /* Zapalona rurka; promienie poświaty w jednostkach --u (1% wysokości szyldu w zbliżeniu). */
+  .kn-lit {
+    opacity: 0;
+    animation: kn-fade var(--dur) ease-in-out var(--at) forwards;
+  }
+
+  .kn--white .kn-lit {
+    fill: #fff8ef;
+    filter: drop-shadow(0 0 calc(var(--u) * 0.5) rgba(255, 244, 228, 0.95))
+      drop-shadow(0 0 calc(var(--u) * 2) rgba(255, 226, 196, 0.55))
+      drop-shadow(0 0 calc(var(--u) * 5.5) rgba(255, 204, 160, 0.32));
+  }
+
+  .kn--beige .kn-lit {
+    fill: #f2d9c1;
+    filter: drop-shadow(0 0 calc(var(--u) * 0.5) rgba(242, 214, 186, 0.95))
+      drop-shadow(0 0 calc(var(--u) * 2) rgba(214, 168, 124, 0.55))
+      drop-shadow(0 0 calc(var(--u) * 5.5) rgba(196, 146, 98, 0.32));
+  }
+
+  .kn-sub .kn-lit,
+  .kn-lineL .kn-lit,
+  .kn-lineR .kn-lit {
+    filter: drop-shadow(0 0 calc(var(--u) * 0.3) rgba(242, 214, 186, 0.9))
+      drop-shadow(0 0 calc(var(--u) * 1.4) rgba(214, 168, 124, 0.45));
+  }
+
+  /* ---------- Piłka ---------- */
+
+  .kn-ball .kn-lit {
+    opacity: 1;
+    animation: kn-spin var(--drop) cubic-bezier(0.2, 0.7, 0.3, 1) var(--at) both;
+  }
+
+  .kn-drop {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 100%;
+    animation: kn-drop var(--drop) linear var(--at) both;
+  }
+
+  .kn-impact {
+    position: absolute;
+    border-radius: 50%;
+    border: calc(var(--u) * 0.6) solid rgba(242, 214, 186, 0.9);
+    opacity: 0;
+    /* Bez wypełnienia wstecz: pierścień nie istnieje przed uderzeniem piłki. */
+    animation: kn-impact 0.6s var(--k-ease-out) var(--at) forwards;
+  }
+
+  /* ---------- Postęp ---------- */
+
+  .kn-progress {
+    position: absolute;
+    left: 50%;
+    bottom: calc(9vh + env(safe-area-inset-bottom));
+    width: min(44vw, 200px);
+    height: 2px;
+    translate: -50% 0;
+    border-radius: var(--k-radius-pill);
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    opacity: 0;
+    animation: kn-fade 0.5s ease 0.3s forwards;
+  }
+
+  .kn-progress span {
+    display: block;
+    height: 100%;
+    background: var(--k-accent);
+    transform-origin: left;
+    transform: scaleX(var(--kn-p, 0));
+    transition: transform 0.5s var(--k-ease-out);
+  }
+
+  /* ---------- Klatki kluczowe ---------- */
+
+  @keyframes kn-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Spadek z dwoma odbiciami i zgnieceniem przy kontakcie. */
+  @keyframes kn-drop {
+    0% {
+      opacity: 0;
+      transform: translateY(-520%) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    8% {
+      opacity: 1;
+    }
+    40% {
+      transform: translateY(0) scale(1.14, 0.84);
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    44% {
+      transform: translateY(0) scale(1, 1);
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    64% {
+      transform: translateY(-62%) scale(0.97, 1.03);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    80% {
+      transform: translateY(0) scale(1.07, 0.92);
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    90% {
+      transform: translateY(-14%) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1, 1);
+    }
+  }
+
+  @keyframes kn-spin {
+    from {
+      rotate: -300deg;
+    }
+    to {
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes kn-impact {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.6, 0.25) translateY(180%);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.2, 0.7) translateY(70%);
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const intro = document.getElementById("kn");
+
+  if (intro && root.classList.contains("ki-on")) run(intro);
+
+  function run(kn: HTMLElement) {
+    const scene = document.querySelector<HTMLElement>(".scene");
+    const settle = scene?.querySelector<HTMLElement>(".settle");
+    const plateImg = scene?.querySelector<HTMLImageElement>(".plate-on");
+    const anchor = scene?.querySelector<HTMLElement>(".sign-anchor");
+    if (!scene || !settle || !plateImg || !anchor) {
+      root.classList.remove("ki-on", "ki-hold", "ki-intro");
+      kn.remove();
+      return;
+    }
+
+    const LIT_MS = 1950; // zapalanie szyldu
+    const MAX_WAIT_MS = 4000; // odjazd rusza najpóźniej teraz, nawet bez zdjęć
+    const PULL_MS = 1550; // odjazd kamery
+    const HANDOFF_AT = 0.7; // ułamek odjazdu, w którym wchodzą trenerzy, tekst i nawigacja
+    const ENTRANCE_FROM_MS = 800; // od tego miejsca startują animacje wejścia hero
+
+    const mobile = window.matchMedia("(max-width: 600px)").matches;
+    const sign = kn.querySelector<HTMLElement>(mobile ? ".kn-sign--mobile" : ".kn-sign--desktop")!;
+    const bar = kn.querySelector<HTMLElement>(".kn-progress span");
+    const floods = [...scene.querySelectorAll<HTMLElement>(".flood")];
+    const signLight = anchor.querySelector<HTMLElement>(".sign-light");
+
+    // Zbliżenie na środku ekranu. Neon jest rysowany w tym rozmiarze i potem tylko pomniejszany,
+    // więc zostaje ostry. Proporcje szyldu nie zależą od skali sceny, położenie mierzy dopiero odjazd.
+    const first = anchor.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const closeW = Math.min(vw * (mobile ? 0.8 : 0.5), vh * 0.36 * (first.width / first.height));
+    const closeH = closeW * (first.height / first.width);
+    const closeX = vw / 2;
+    const closeY = vh * 0.45;
+    Object.assign(sign.style, {
+      left: `${closeX - closeW / 2}px`,
+      top: `${closeY - closeH / 2}px`,
+      width: `${closeW}px`,
+      height: `${closeH}px`,
+    });
+    kn.style.setProperty("--u", `${closeH / 100}px`);
+    kn.classList.add("is-active");
+
+    // Prawdziwy postęp: zdjęcie tła, trenerzy i fonty.
+    const images = [plateImg, scene.querySelector<HTMLImageElement>(".coaches")].filter(
+      (img): img is HTMLImageElement => !!img,
+    );
+    const tasks: Promise<unknown>[] = [...images.map((img) => img.decode().catch(() => undefined)), document.fonts.ready];
+    let done = 0;
+    const setProgress = (value: number) => bar?.style.setProperty("--kn-p", String(value));
+    setProgress(0.08);
+    tasks.forEach((task) =>
+      task.then(() => {
+        done += 1;
+        setProgress(0.08 + 0.92 * (done / tasks.length));
+      }),
+    );
+
+    const start = performance.now();
+    let phase: "lighting" | "pulling" | "done" = "lighting";
+    let handed = false;
+    const anims: Animation[] = [];
+
+    Promise.all(tasks).then(() => {
+      window.setTimeout(() => pull(PULL_MS), Math.max(0, LIT_MS - (performance.now() - start)));
+    });
+    window.setTimeout(() => pull(PULL_MS), MAX_WAIT_MS);
+
+    // Dotknięcie, klawisz albo przewinięcie przyspiesza odjazd; zmiana rozmiaru kończy intro od razu.
+    for (const type of ["pointerdown", "keydown", "wheel", "touchmove"]) {
+      window.addEventListener(type, () => (phase === "lighting" ? pull(650) : finishNow()), { once: true, passive: true });
+    }
+    window.addEventListener("resize", finishNow, { once: true });
+
+    function pull(duration: number) {
+      if (phase !== "lighting") return;
+      phase = "pulling";
+
+      // Końcowy prostokąt szyldu na zdjęciu, zmierzony bez najazdu hero (zatrzymanego na scale(1.07))
+      // i już po ustawieniu trybu przewijania przez skrypt hero.
+      const probe = settle!.animate({ transform: ["none", "none"] }, { duration: 1, fill: "forwards" });
+      probe.finish();
+      const a = anchor!.getBoundingClientRect();
+      const s = settle!.getBoundingClientRect();
+      // Skala rodziców sceny (animacja przewijania na desktopie stoi tuż za 0%): przeliczenie na jej układ.
+      const k = s.width / settle!.offsetWidth || 1;
+      const zoom = closeW / a.width;
+      const cx = a.left + a.width / 2;
+      const cy = a.top + a.height / 2;
+      const dx0 = closeX - cx;
+      const dy0 = closeY - cy;
+      Object.assign(sign.style, { left: `${cx - closeW / 2}px`, top: `${cy - closeH / 2}px` });
+
+      // Kamera: zoom w skali logarytmicznej (stała prędkość odjazdu) i przesunięcie do szyldu na zdjęciu.
+      // Zdjęcie z trenerami i neon dostają te same klatki, więc szyld na zdjęciu i neon pokrywają się cały czas.
+      const ease = cubicBezier(0.6, 0, 0.12, 1);
+      const camera: Keyframe[] = [];
+      const neon: Keyframe[] = [];
+      const steps = 30;
+      for (let i = 0; i <= steps; i++) {
+        const u = ease(i / steps);
+        const z = Math.pow(zoom, 1 - u);
+        const dx = dx0 * (1 - u);
+        const dy = dy0 * (1 - u);
+        camera.push({ offset: i / steps, transform: `translate(${dx / k}px, ${dy / k}px) scale(${z})` });
+        neon.push({ offset: i / steps, transform: `translate(${dx}px, ${dy}px) scale(${z / zoom})` });
+      }
+      settle!.style.transformOrigin = `${(cx - s.left) / k}px ${(cy - s.top) / k}px`;
+      const timing: KeyframeAnimationOptions = { duration, easing: "linear", fill: "both" };
+      const cam = settle!.animate(camera, timing);
+      probe.cancel();
+      anims.push(cam, sign.animate(neon, timing));
+
+      // Zbliżenie przechodzi w miękkie światło szyldu; tło i latarnie łagodnie się rozświetlają.
+      const fade = (from: number, to: number, a0: number, a1: number): Keyframe[] => [
+        { offset: 0, opacity: from },
+        { offset: a0, opacity: from, easing: "ease-in-out" },
+        { offset: a1, opacity: to },
+        { offset: 1, opacity: to },
+      ];
+      anims.push(sign.animate(fade(1, 0, 0.45, 0.88), timing));
+      if (signLight) {
+        const opacity = Number.parseFloat(getComputedStyle(signLight).getPropertyValue("--sign-opacity"));
+        anims.push(signLight.animate(fade(0, opacity, 0.45, 0.88), timing));
+      }
+      anims.push(plateImg!.animate(fade(0, 1, 0.08, 0.6), timing));
+      floods.forEach((flood, i) => {
+        const o = 0.32 + i * 0.05;
+        anims.push(flood.animate(fade(0, 1, o, o + 0.4), timing));
+      });
+      const progress = kn.querySelector<HTMLElement>(".kn-progress");
+      if (progress) anims.push(progress.animate(fade(1, 0, 0, 0.15), timing));
+
+      window.setTimeout(handoff, duration * HANDOFF_AT);
+      cam.finished.then(cleanup, cleanup);
+    }
+
+    // Wejście hero: zdjęcie, latarnie i najazd zostają w stanie końcowym,
+    // trenerzy i tekst startują od ENTRANCE_FROM_MS.
+    function handoff() {
+      if (handed) return;
+      handed = true;
+      for (const anim of scene!.getAnimations({ subtree: true })) {
+        if (!("animationName" in anim) || anim.timeline !== document.timeline) continue;
+        const name = (anim as CSSAnimation).animationName;
+        if (name === "hero-plate" || name === "hero-flood" || name === "hero-settle" || name === "hero-sign-on") {
+          const end = anim.effect?.getComputedTiming().endTime;
+          if (typeof end === "number" && Number.isFinite(end)) anim.currentTime = end;
+        } else {
+          anim.currentTime = Math.max(Number(anim.currentTime ?? 0), ENTRANCE_FROM_MS);
+        }
+      }
+      kn.classList.add("is-handed");
+      root.classList.remove("ki-hold", "ki-on");
+    }
+
+    function cleanup() {
+      if (phase === "done") return;
+      phase = "done";
+      handoff();
+      anims.forEach((anim) => anim.cancel());
+      settle!.style.transformOrigin = "";
+      kn.remove();
+      window.setTimeout(() => root.classList.remove("ki-intro"), 1000);
+    }
+
+    function finishNow() {
+      if (phase === "lighting") {
+        phase = "pulling";
+        cleanup();
+      } else if (phase === "pulling") {
+        anims.forEach((anim) => anim.finish());
+      }
+    }
+  }
+
+  /** Krzywa jak w CSS cubic-bezier(x1, y1, x2, y2), dla klatek liczonych w skrypcie. */
+  function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+    const cx = 3 * x1;
+    const bx = 3 * (x2 - x1) - cx;
+    const ax = 1 - cx - bx;
+    const cy = 3 * y1;
+    const by = 3 * (y2 - y1) - cy;
+    const ay = 1 - cy - by;
+    const x = (t: number) => ((ax * t + bx) * t + cx) * t;
+    const y = (t: number) => ((ay * t + by) * t + cy) * t;
+    const dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+    return (target: number) => {
+      let t = target;
+      for (let i = 0; i < 8; i++) {
+        const err = x(t) - target;
+        const slope = dx(t);
+        if (Math.abs(err) < 1e-5 || Math.abs(slope) < 1e-6) break;
+        t -= err / slope;
+      }
+      return y(Math.min(1, Math.max(0, t)));
+    };
+  }
+</script>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FORMATS, canBuyPack, quote } from "./pricing";
+import { FORMATS, canBuyPack, courtLabel, getFormat, quote } from "./pricing";
 
 describe("quote", () => {
   it("prices a single individual session for the whole court", () => {
@@ -41,5 +41,11 @@ describe("quote", () => {
 
   it("offers packs only for duo and individual", () => {
     expect(FORMATS.filter((f) => canBuyPack(f.id)).map((f) => f.id)).toEqual(["duo", "individual"]);
+  });
+
+  it("shows the court share until the court price is known", () => {
+    expect(courtLabel(getFormat("group4"), null)).toBe("¼ ceny kortu");
+    expect(courtLabel(getFormat("group4"), 80)).toBe("20 zł za kort");
+    expect(courtLabel(getFormat("individual"), 80)).toBe("80 zł za kort");
   });
 });

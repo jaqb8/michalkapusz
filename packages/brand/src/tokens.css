@@ -7,38 +7,32 @@
   /* Powierzchnie */
   --k-black: #000000;
   --k-night: #0b0b0c;
-  --k-ink: #1d1d1f;
-  --k-snow: #f5f5f7;
+  --k-ink: #1c1a18;
+  --k-snow: #f4f1ec; /* ciepła kreda: tło jasnych sekcji */
+  --k-paper: #fbf9f6; /* najjaśniejsze sekcje */
   --k-white: #ffffff;
 
-  /* Tekst drugorzędny i linie */
-  --k-gray-600: #6e6e73; /* tekst drugorzędny na jasnym tle */
-  --k-gray-500: #86868b; /* etykiety, metadane */
-  --k-gray-400: #a1a1a6; /* tekst drugorzędny na ciemnym tle */
-  --k-gray-300: #d2d2d7; /* linie na jasnym tle */
-  --k-gray-200: #e8e8ed;
-  --k-gray-100: #f0f0f3;
+  /* Tekst drugorzędny i linie: ciepłe szarości */
+  --k-gray-600: #6f6a64; /* tekst drugorzędny na jasnym tle */
+  --k-gray-500: #8a847d; /* etykiety, metadane */
+  --k-gray-400: #a6a09a; /* tekst drugorzędny na ciemnym tle */
+  --k-gray-300: #dcd6cd; /* linie na jasnym tle */
+  --k-gray-200: #ebe6de;
+  --k-gray-100: #f3efe9;
   --k-line-dark: rgba(255, 255, 255, 0.14);
 
-  /* Akcent: kolor znaku z logo */
+  /* Akcent: kolor znaku z logo. Na jasnym tle cienkie znaki dostają ciemniejszy odcień. */
   --k-accent: #a79383;
+  --k-accent-deep: #8a7563;
   --k-accent-ink: #000000; /* tekst na tle akcentu */
-
-  /* Cztery filary metody */
-  --k-pillar-ruch: #c9a8ff;
-  --k-pillar-taktyka: #8fd3ff;
-  --k-pillar-technika: #ffb48a;
-  --k-pillar-glowa: #f5f5f7;
-  --k-pillar-plan: #a79484;
 
   /* Kort (podgląd w konfiguratorze) */
   --k-clay-top: #6b2d17;
   --k-clay-bottom: #45190c;
 
   /* Typografia */
-  --k-font-sans: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --k-font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
-  --k-font-display: "Sofia Sans Extra Condensed", "Geist Variable", sans-serif;
+  --k-font-sans: "Sofia Sans Variable", "Sofia Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-font-display: "Sofia Sans Extra Condensed", "Sofia Sans Variable", sans-serif;
 
   --k-text-hero: clamp(46px, 6.2vw, 90px);
   --k-text-h2: clamp(44px, 5.6vw, 80px);
@@ -49,8 +43,8 @@
   --k-text-small: 15px;
   --k-text-eyebrow: 12px;
 
-  --k-tracking-tight: -0.042em;
-  --k-tracking-eyebrow: 0.08em;
+  --k-tracking-tight: -0.03em;
+  --k-tracking-eyebrow: 0.22em; /* rozstrzelone wersaliki jak „TENNIS ACADEMY” w logo */
 
   /* Układ */
   --k-container: 1180px;

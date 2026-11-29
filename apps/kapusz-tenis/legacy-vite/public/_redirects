@@ -1,0 +1,20 @@
+# Netlify redirects for pre-rendered SSG site
+# Static files are served first automatically
+# Domena główna to kapusz-tennis.pl. Stara kapusz-tenis.pl i warianty www przekierowują na nią (301),
+# żeby Google przeniósł pozycje na nową domenę i nie widział dwóch kopii strony.
+# Muszą być przed regułą /* poniżej, bo pierwsza pasująca reguła wygrywa.
+https://kapusz-tenis.pl/*       https://kapusz-tennis.pl/:splat  301!
+https://www.kapusz-tenis.pl/*   https://kapusz-tennis.pl/:splat  301!
+https://www.kapusz-tennis.pl/*  https://kapusz-tennis.pl/:splat  301!
+
+# Retire legacy/discovered error URLs instead of letting them remain in Coverage.
+/404   /   301
+/404/  /   301
+
+# Explicitly mark stray crawl URLs as gone; redirecting them to home would risk soft 404s.
+/search         /404.html   410
+/search/        /404.html   410
+/src/pages/app  /404.html   410
+
+# Serve a real noindex 404 document for truly missing routes.
+/*    /404.html   404

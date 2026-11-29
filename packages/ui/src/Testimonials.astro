@@ -6,19 +6,14 @@ interface Props {
   items?: Testimonial[];
 }
 
-const { title = "Mówią o nas.", items = testimonials } = Astro.props;
-
-const words = (text: string) => {
-  const parts = text.split(" ");
-  return parts.map((t, i) => (i === 0 ? "„" : "") + t + (i === parts.length - 1 ? "”" : ""));
-};
+const { title = "Opinie zawodników i\u00a0rodziców", items = testimonials } = Astro.props;
 ---
 
 <section class="k-light" data-testimonials>
   <div class="k-container k-section">
     <div class="q-head rv">
       <div>
-        <p class="k-eyebrow fade">Opinie</p>
+        <p class="k-eyebrow k-tee fade">Opinie</p>
         <h2 class="k-h2"><span class="ln"><span>{title}</span></span></h2>
       </div>
       <div class="q-nav fade">
@@ -32,7 +27,6 @@ const words = (text: string) => {
     </div>
 
     <div class="q-panel rv up" data-q-panel aria-live="polite">
-      <div class="q-mark" aria-hidden="true">”</div>
       {
         items.map((q, i) => (
           <figure class="q-fig" data-q-fig hidden={i !== 0}>
@@ -43,13 +37,7 @@ const words = (text: string) => {
                 </svg>
               ))}
             </div>
-            <blockquote class="q-text">
-              {words(q.text).map((t, j) => (
-                <>
-                  <span class="q-w" style={`--i: ${j}`}>{t}</span>{" "}
-                </>
-              ))}
-            </blockquote>
+            <blockquote class="q-text">{q.text}</blockquote>
             <figcaption class="q-cap">
               <span class="q-ini" aria-hidden="true">{q.initials}</span>
               <span>
@@ -115,15 +103,6 @@ const words = (text: string) => {
     border-color: var(--k-gray-500);
   }
 
-  @keyframes q-light {
-    from {
-      background-position: 0% 0;
-    }
-    to {
-      background-position: 100% 0;
-    }
-  }
-
   .q-panel {
     position: relative;
     margin-top: 48px;
@@ -131,30 +110,7 @@ const words = (text: string) => {
     padding: clamp(32px, 5vw, 64px);
     border-radius: var(--k-radius-lg);
     overflow: hidden;
-    background:
-      radial-gradient(55% 120% at 50% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 62%) 0 0 / 220% 100% no-repeat,
-      var(--k-snow);
-    animation: q-light 14s ease-in-out infinite alternate;
-  }
-
-  @keyframes q-float {
-    from {
-      transform: translateY(0) rotate(0deg);
-    }
-    to {
-      transform: translateY(-14px) rotate(-5deg);
-    }
-  }
-
-  .q-mark {
-    position: absolute;
-    right: clamp(20px, 5vw, 64px);
-    top: -10px;
-    font-size: clamp(180px, 22vw, 300px);
-    line-height: 1;
-    font-weight: 700;
-    color: #e3e3e8;
-    animation: q-float 5s ease-in-out infinite alternate;
+    background: var(--k-snow);
   }
 
   @keyframes q-in {
@@ -165,19 +121,6 @@ const words = (text: string) => {
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-
-  @keyframes q-word {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-      filter: blur(5px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-      filter: blur(0);
     }
   }
 
@@ -230,10 +173,15 @@ const words = (text: string) => {
     letter-spacing: -0.028em;
   }
 
-  .q-w {
-    display: inline-block;
-    animation: q-word 0.75s var(--k-ease-out) both;
-    animation-delay: calc(var(--i) * 26ms + 0.12s);
+  /* Cudzysłowy w kolorze akcentu są częścią tekstu. */
+  .q-text::before {
+    content: "„";
+    color: var(--k-tee);
+  }
+
+  .q-text::after {
+    content: "”";
+    color: var(--k-tee);
   }
 
   .q-cap {
@@ -271,7 +219,7 @@ const words = (text: string) => {
   .q-people {
     margin-top: 14px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
     gap: 12px;
   }
 

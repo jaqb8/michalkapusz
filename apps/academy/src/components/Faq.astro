@@ -1,0 +1,129 @@
+---
+/** Najczęstsze pytania: zwinięte odpowiedzi (bez JS) i dane strukturalne FAQPage dla wyszukiwarek. */
+import { faq } from "../data/info";
+import Todo from "./Todo.astro";
+
+const answered = faq.filter((item): item is { q: string; a: string } => item.a !== null);
+const items = import.meta.env.DEV ? faq : answered;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: answered.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+---
+
+{
+  items.length > 0 && (
+    <section id="faq" class="k-snow">
+      <div class="k-container k-section faq">
+        <div class="faq-head rv">
+          <p class="k-eyebrow k-tee fade">Pytania</p>
+          <h2 class="k-h2">
+            <span class="ln">
+              <span>Zanim przyjdziesz na&nbsp;kort</span>
+            </span>
+          </h2>
+        </div>
+        <div class="faq-list rv up">
+          {items.map((item) => (
+            <details class="faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <span class="faq-icon" aria-hidden="true" />
+              </summary>
+              <div class="faq-a">{item.a ?? <Todo label="odpowiedź" />}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+      {answered.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    </section>
+  )
+}
+
+<style>
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 64px;
+    align-items: start;
+  }
+
+  .faq-head .k-h2 {
+    font-size: clamp(40px, 4.4vw, 60px);
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--k-gray-300);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--k-gray-300);
+  }
+
+  .faq-item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    min-height: 44px;
+    padding: 22px 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Plus zamieniający się w minus. */
+  .faq-icon {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .faq-icon::before,
+  .faq-icon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 14px;
+    height: 2px;
+    background: var(--k-tee);
+    transition: transform 0.3s var(--k-ease-out);
+  }
+
+  .faq-icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq-item[open] .faq-icon::after {
+    transform: rotate(0deg);
+  }
+
+  .faq-a {
+    max-width: 640px;
+    padding: 0 0 24px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--k-gray-600);
+  }
+
+  @media (max-width: 900px) {
+    .faq {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+  }
+</style>

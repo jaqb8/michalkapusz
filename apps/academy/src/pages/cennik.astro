@@ -1,0 +1,190 @@
+---
+import Base from "../layouts/Base.astro";
+import Chrome from "../components/Chrome.astro";
+import { AUDIENCES, FORMATS, MULTISPORT_DISCOUNT, PACK_SIZE, SESSION_MINUTES, courtLabel } from "@kapusz/booking";
+import { contact } from "@kapusz/brand/contact";
+
+const formats = [...FORMATS].reverse();
+const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack: format.pack }] : []);
+---
+
+<Base
+  title="Cennik treningów tenisa we Wrocławiu | Kapusz Tennis Academy"
+  description={`Treningi tenisa od ${FORMATS[0].price} zł za osobę: indywidualnie, Duo i grupy. Porównaj ceny, pakiety ${PACK_SIZE} treningów i rabat Multisport w Kapusz Tennis Academy we Wrocławiu.`}
+>
+  <Chrome>
+    <section class="k-dark price-hero" aria-labelledby="price-title">
+      <div class="k-container price-hero-in">
+        <div>
+          <p class="k-eyebrow k-tee">Kapusz Tennis Academy · Cennik</p>
+          <h1 id="price-title" class="k-h1">Cennik treningów tenisa</h1>
+        </div>
+        <div class="price-intro">
+          <p class="k-lead">Sam na sam z trenerem, w parze albo w grupie. Wybierz, jak chcesz grać.</p>
+          <p class="price-location">{contact.address.street} · {contact.address.city}</p>
+          <a class="k-link" href="/#cennik">Przejdź do konfiguratora <span class="k-chev" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="k-snow price-body" aria-labelledby="sessions-title">
+      <div class="k-container">
+        <div class="price-section-head">
+          <div>
+            <p class="k-eyebrow k-tee">Format</p>
+            <h2 id="sessions-title">Pojedyncze treningi</h2>
+          </div>
+          <p>Każdy trening trwa {SESSION_MINUTES} minut.<br />Cena kortu jest doliczana osobno.</p>
+        </div>
+
+        <div class="price-grid">
+          {formats.map((format) => (
+            <article class="price-card">
+              <div class="price-card-head">
+                <h3>{format.name}</h3>
+                <span class="price-players">{format.players === 1 ? "1 osoba" : `${format.players} osoby`}</span>
+              </div>
+              <p class="price-amount">
+                <span class="k-numeral">{format.price}</span>
+                <span>zł{format.players > 1 ? " / os." : ""}<small>za trening</small></span>
+              </p>
+              <p class="price-court">+ {courtLabel(format)}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="price-audiences" aria-label="Programy treningowe">
+          {AUDIENCES.map((audience) => <span>{audience.program} <small>{audience.sub}</small></span>)}
+          <p>Te same ceny dla każdego programu.</p>
+        </div>
+
+        <div class="price-pack-section">
+          <div class="price-section-head">
+            <div>
+              <p class="k-eyebrow k-tee">Regularna gra</p>
+              <h2 id="packs-title">Pakiety {PACK_SIZE} treningów</h2>
+            </div>
+            <p>Pakiety po {PACK_SIZE} treningów.<br />Dostępne dla treningów 1:1 i Duo.</p>
+          </div>
+          <ul class="price-packs" aria-labelledby="packs-title">
+            {packs.map((format) => (
+              <li>
+                <div class="price-pack-name">
+                  <h3>{format.name}</h3>
+                  <p>{PACK_SIZE} × {SESSION_MINUTES} min · + {courtLabel(format)} za trening</p>
+                </div>
+                <div class="price-pack-rate">
+                  <strong>{format.pack.perSession} zł</strong>
+                  <span>za trening{format.players > 1 ? " / os." : ""}</span>
+                </div>
+                <div class="price-pack-total">
+                  <strong>{format.pack.price} zł{format.players > 1 ? " / os." : ""}</strong>
+                  <span>za cały pakiet</span>
+                </div>
+                <span class="price-saving">Oszczędzasz {format.pack.saving} zł</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <aside class="price-multisport" aria-label="Rabat Multisport">
+          <span class="price-discount">−{MULTISPORT_DISCOUNT}<small>zł</small></span>
+          <div>
+            <h2>Grasz z kartą Multisport?</h2>
+            <p>Zaznacz ją w formularzu zgłoszenia — uwzględnimy rabat przy ustalaniu treningu.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </Chrome>
+</Base>
+
+<style>
+  .price-hero {
+    overflow: hidden;
+    background: radial-gradient(ellipse at 85% 110%, color-mix(in srgb, var(--k-accent) 18%, transparent), transparent 60%), var(--k-black);
+  }
+
+  .price-hero-in {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: end;
+    gap: 64px;
+    padding-block: 104px 80px;
+  }
+
+  h1 { margin-top: 24px; }
+  .price-intro .k-lead { margin: 0; }
+  .price-location { margin: 20px 0 8px; color: var(--k-gray-400); font-size: 14px; }
+  .price-intro .k-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .price-body { padding-block: 72px 112px; }
+
+  .price-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  h2 { margin: 12px 0 0; font-size: clamp(28px, 3.4vw, 42px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.12; }
+  .price-section-head > p { margin: 0; color: var(--k-gray-600); font-size: 15px; }
+  .price-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .price-card { padding: 28px 24px; border: 1px solid var(--k-gray-200); border-radius: var(--k-radius-md); background: var(--k-white); }
+  .price-card-head { display: flex; flex-direction: column; gap: 8px; }
+  h3 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .price-players { font-size: 12px; font-weight: 600; letter-spacing: var(--k-tracking-eyebrow); text-transform: uppercase; color: var(--k-gray-600); }
+  .price-amount { display: flex; align-items: baseline; gap: 10px; margin: 36px 0 0; }
+  .price-amount .k-numeral { font-size: 88px; }
+  .price-amount > span:last-child { font-size: 15px; }
+  .price-amount small { display: block; color: var(--k-gray-600); font-size: 12px; }
+  .price-court { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--k-gray-200); color: var(--k-gray-600); font-size: 14px; }
+
+  .price-audiences { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; font-size: 14px; }
+  .price-audiences span { font-weight: 500; }
+  .price-audiences small { margin-left: 6px; color: var(--k-gray-600); font-size: 12px; font-weight: 400; }
+  .price-audiences p { margin: 0 0 0 auto; color: var(--k-gray-600); font-size: 13px; }
+  .price-pack-section { margin-top: 88px; }
+  .price-packs { margin: 0; padding: 0; list-style: none; }
+  .price-packs li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 32px; padding: 28px 0; border-top: 1px solid var(--k-gray-300); }
+  .price-packs li:last-child { border-bottom: 1px solid var(--k-gray-300); }
+  .price-pack-name p { margin: 6px 0 0; color: var(--k-gray-600); font-size: 14px; }
+  .price-pack-rate, .price-pack-total { display: flex; flex-direction: column; gap: 2px; }
+  .price-pack-rate strong { font-size: 24px; letter-spacing: -0.02em; font-weight: 600; }
+  .price-pack-total strong { font-size: 18px; font-weight: 600; }
+  .price-pack-rate span, .price-pack-total span { font-size: 12px; color: var(--k-gray-600); }
+  .price-saving { padding: 6px 12px; border-radius: var(--k-radius-pill); background: color-mix(in srgb, var(--k-accent) 22%, var(--k-white)); font-size: 12px; font-weight: 500; white-space: nowrap; }
+
+  .price-multisport { display: flex; align-items: center; gap: 28px; margin-top: 40px; padding: 28px 32px; border-radius: var(--k-radius-md); background: var(--k-ink); color: var(--k-snow); }
+  .price-discount { display: flex; align-items: baseline; gap: 6px; font-family: var(--k-font-display); font-size: 64px; font-weight: 800; line-height: 1; color: var(--k-accent); }
+  .price-discount small { font-family: var(--k-font-sans); font-size: 17px; font-weight: 500; }
+  .price-multisport h2 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+  .price-multisport p { margin: 6px 0 0; font-size: 14px; color: var(--k-gray-300); }
+
+  @media (max-width: 1000px) {
+    .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .price-packs li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px 24px; }
+    .price-saving { grid-column: 2 / -1; justify-self: start; }
+  }
+
+  @media (max-width: 720px) {
+    .price-hero-in { grid-template-columns: 1fr; gap: 28px; padding-block: 64px 48px; }
+    .price-body { padding-block: 48px 72px; }
+    .price-section-head { align-items: start; flex-direction: column; gap: 16px; }
+    .price-audiences p { width: 100%; margin-left: 0; }
+    .price-pack-section { margin-top: 56px; }
+    .price-packs li { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+    .price-pack-name { grid-column: 1 / -1; }
+    .price-saving { grid-column: 1 / -1; }
+    .price-multisport { padding: 24px; gap: 20px; align-items: start; }
+  }
+
+  @media (max-width: 480px) {
+    .price-grid { grid-template-columns: 1fr; gap: 12px; }
+    .price-card { padding: 24px; }
+    .price-card-head { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+    .price-amount { margin-top: 24px; }
+    .price-amount .k-numeral { font-size: 80px; }
+    .price-multisport { flex-direction: column; gap: 14px; }
+  }
+</style>

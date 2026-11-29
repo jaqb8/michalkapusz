@@ -1,14 +1,18 @@
 ---
+import { FORMATS } from "@kapusz/booking";
 import { contact } from "@kapusz/brand/contact";
 import Configurator from "./configurator/Configurator";
+
+const priceFrom = Math.min(...FORMATS.map((format) => format.price));
 ---
 
 <section id="cennik" class="k-snow">
   <div class="k-container k-section">
     <div class="pr-head rv">
-      <p class="k-eyebrow fade">Cennik</p>
-      <h2 class="k-h2"><span class="ln"><span>Skonfiguruj swój trening.</span></span></h2>
-      <p class="k-lead fade pr-lead">Wybierz, kto gra i w jakim formacie. Cena policzy się sama.</p>
+      <p class="k-eyebrow k-tee fade">Cennik</p>
+      <h2 class="k-h2"><span class="ln"><span>Cennik od {priceFrom}&nbsp;zł za trening</span></span></h2>
+      <p class="k-lead fade pr-lead">Wybierz, kto gra i w jakim formacie — zobaczysz cenę za trening.</p>
+      <a class="k-link pr-price-link fade" href="/cennik">Pełny cennik <span class="k-chev" aria-hidden="true">→</span></a>
     </div>
     <div class="pr-body rv up">
       <Configurator client:visible phone={contact.phone} />
@@ -27,5 +31,13 @@ import Configurator from "./configurator/Configurator";
 
   .pr-body {
     margin-top: 64px;
+  }
+
+  .pr-price-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 12px;
   }
 </style>

@@ -20,7 +20,7 @@ const businessName = "[Nazwa działalności, NIP]";
 
         <h2>Administrator danych</h2>
         <p>
-          Administratorem danych jest {contact.person}, {businessName}, {addressLine}. Kontakt w sprawach danych:
+          Administratorem danych jest {contact.person}, {businessName}, {addressLine}. Kontakt w sprawach danych:{" "}
           <a href={`mailto:${contact.email}`}>{contact.email}</a>.
         </p>
 
@@ -28,7 +28,7 @@ const businessName = "[Nazwa działalności, NIP]";
         <p>
           Przez formularz zgłoszenia zbieramy imię i nazwisko, adres e-mail, numer telefonu, wybrany rodzaj treningu,
           preferowane terminy oraz treść wiadomości. Używamy ich wyłącznie po to, żeby odpowiedzieć na zgłoszenie,
-          umówić trening próbny i dobrać trenera.
+          umówić trening i dobrać trenera.
         </p>
         <p>
           Podstawą przetwarzania są działania podejmowane na Twoje żądanie przed zawarciem umowy (art. 6 ust. 1 lit. b
@@ -60,6 +60,12 @@ const businessName = "[Nazwa działalności, NIP]";
 
         <h2>Pliki cookies</h2>
         <p>Strona akademii nie używa plików cookies analitycznych ani reklamowych.</p>
+        <p>
+          Mapa w sekcji „Gdzie trenujemy” pochodzi z Google Maps (Google Ireland Ltd.). Ładuje się dopiero po Twojej
+          zgodzie w banerze albo po kliknięciu „Pokaż mapę”. Od tej chwili Google może zapisać swoje pliki cookies
+          i otrzymuje Twój adres IP — zgodnie z polityką prywatności Google. Wybór zapisujemy w Twojej przeglądarce
+          (localStorage) i możesz go zmienić w każdej chwili przez link „Ustawienia cookies” w stopce strony.
+        </p>
       </div>
     </article>
   </Chrome>
@@ -91,5 +97,11 @@ const businessName = "[Nazwa działalności, NIP]";
 
   .pp a {
     color: var(--k-ink);
+  }
+
+  @media (max-width: 720px) {
+    .pp {
+      padding: 88px var(--k-gutter) 104px;
+    }
   }
 </style>

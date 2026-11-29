@@ -4,6 +4,7 @@ import "@kapusz/brand/fonts.css";
 import "@kapusz/brand/base.css";
 import { getImage } from "astro:assets";
 import Reveal from "@kapusz/ui/Reveal.astro";
+import CookieBanner from "../components/CookieBanner.astro";
 import { contact, social } from "@kapusz/brand/contact";
 import ogSource from "../assets/tournaments/kapusz-cup-wide.jpg";
 
@@ -71,7 +72,9 @@ const organization = {
     <slot name="head" />
   </head>
   <body>
+    <slot name="intro" />
     <slot />
     <Reveal />
+    <CookieBanner />
   </body>
 </html>

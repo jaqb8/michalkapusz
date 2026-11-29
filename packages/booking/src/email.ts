@@ -43,24 +43,24 @@ function layout(title: string, intro: string, rows: [string, string][], footer: 
     .map(
       ([label, value]) => `
         <tr>
-          <td style="padding:12px 0;border-bottom:1px solid #e8e8ed;color:#6e6e73;font-size:14px;vertical-align:top;width:38%">${escapeHtml(label)}</td>
-          <td style="padding:12px 0;border-bottom:1px solid #e8e8ed;color:#1d1d1f;font-size:14px;font-weight:600;white-space:pre-line">${escapeHtml(value)}</td>
+          <td style="padding:12px 0;border-bottom:1px solid #ebe6de;color:#6f6a64;font-size:14px;vertical-align:top;width:38%">${escapeHtml(label)}</td>
+          <td style="padding:12px 0;border-bottom:1px solid #ebe6de;color:#1c1a18;font-size:14px;font-weight:600;white-space:pre-line">${escapeHtml(value)}</td>
         </tr>`,
     )
     .join("");
 
   return `<!doctype html>
 <html lang="pl">
-  <body style="margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;padding:32px 12px">
+  <body style="margin:0;padding:0;background:#f4f1ec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ec;padding:32px 12px">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;padding:36px 32px">
-            <tr><td style="font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;color:#6e6e73;text-transform:uppercase">${BRAND}</td></tr>
-            <tr><td style="padding-top:14px;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;color:#1d1d1f">${escapeHtml(title)}</td></tr>
-            <tr><td style="padding-top:12px;font-size:15px;line-height:1.5;color:#6e6e73">${intro}</td></tr>
+            <tr><td style="font-size:11px;font-weight:600;letter-spacing:.22em;color:#6f6a64;text-transform:uppercase">${BRAND}</td></tr>
+            <tr><td style="padding-top:14px;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;color:#1c1a18">${escapeHtml(title)}</td></tr>
+            <tr><td style="padding-top:12px;font-size:15px;line-height:1.5;color:#6f6a64">${intro}</td></tr>
             <tr><td style="padding-top:20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #d2d2d7">${rowsHtml}</table></td></tr>
-            <tr><td style="padding-top:24px;font-size:13px;line-height:1.5;color:#6e6e73">${footer}</td></tr>
+            <tr><td style="padding-top:24px;font-size:13px;line-height:1.5;color:#6f6a64">${footer}</td></tr>
           </table>
         </td>
       </tr>
@@ -84,11 +84,11 @@ export function buildCoachEmail(request: BookingRequest): EmailContent {
     ...summaryRows(request),
     ...(request.message ? ([["Wiadomość", request.message]] as [string, string][]) : []),
   ];
-  const intro = "Ktoś chce umówić trening próbny. Odpowiedz na tego maila, żeby napisać bezpośrednio do zgłaszającego.";
+  const intro = "Ktoś chce zapisać się na trening. Odpowiedz na tego maila, żeby napisać bezpośrednio do zgłaszającego.";
   const footer = "Zgłoszenie wysłane z konfiguratora na stronie akademii.";
 
   return {
-    subject: `Trening próbny: ${q.title} — ${request.name}`,
+    subject: `Zapis na trening: ${q.title} — ${request.name}`,
     html: layout(title, escapeHtml(intro), rows, escapeHtml(footer)),
     text: toText(title, intro, rows, footer),
   };
@@ -99,7 +99,7 @@ export function buildClientEmail(request: BookingRequest): EmailContent {
   const firstName = request.name.split(/\s+/)[0] ?? request.name;
   const title = `Dziękujemy, ${firstName}!`;
   const intro =
-    "Dostaliśmy Twoje zgłoszenie na trening próbny. Odezwiemy się telefonicznie lub mailowo, żeby ustalić termin i dobrać trenera.";
+    "Dostaliśmy Twoje zgłoszenie na trening. Odezwiemy się telefonicznie lub mailowo, żeby ustalić termin i dobrać trenera.";
   const footer = `Masz pytania? Zadzwoń: ${contact.phoneDisplay} lub odpisz na tego maila. ${BRAND}, ${addressLine}.`;
   const rows = summaryRows(request);
 

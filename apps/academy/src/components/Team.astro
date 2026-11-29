@@ -1,43 +1,170 @@
 ---
 import { Image } from "astro:assets";
-import { coaches } from "../data/team";
+import { coaches, type Coach } from "../data/team";
+import { method } from "../data/info";
+import Todo from "./Todo.astro";
+
+const orderedCoaches = [...coaches].sort((a, b) => Number(Boolean(b.headCoach)) - Number(Boolean(a.headCoach)));
+const total = String(orderedCoaches.length).padStart(2, "0");
+const no = (i: number) => String(i + 1).padStart(2, "0");
+// Te same fakty w karcie i w oknie z opisem; wiersz bez wartości (np. brak licencji) się nie pokazuje.
+const factRows = (coach: Coach): [string, string][] => {
+  const rows: [string, string | null][] = [
+    ["Licencja", coach.facts.licence],
+    ["Doświadczenie", coach.facts.experience],
+    ["Prowadzi", coach.facts.teaches],
+  ];
+  return rows.filter((row): row is [string, string] => row[1] !== null);
+};
+// Na produkcji tylko uzupełnione punkty; w dev także puste, z ramką „Do uzupełnienia”.
+const methodItems = method.filter((item) => import.meta.env.DEV || (item.title && item.text));
 ---
 
-<section id="zespol" class="k-light">
+<section id="zespol" class="k-light" data-team>
   <div class="k-container k-section">
     <div class="team-head rv">
-      <h2 class="k-h2 team-h2"><span class="ln"><span>Poznaj zespół.</span></span></h2>
+      <div>
+        <p class="k-eyebrow k-tee fade">Zespół</p>
+        <h2 class="k-h2 team-h2"><span class="ln"><span>Trenerzy akademii</span></span></h2>
+      </div>
       <p class="k-lead fade team-lead">
         Każdy trener akademii pracuje według tej samej metodyki — niezależnie od kortu i godziny.
       </p>
     </div>
-    <div class="team-grid rv kids">
+    {
+      methodItems.length > 0 && (
+        <ol class="team-method rv kids">
+          {methodItems.map((item) => (
+            <li>
+              {item.title ? <p class="team-method-h">{item.title}</p> : <Todo label="nazwa zasady pracy" />}
+              {item.text ? <p class="team-method-p">{item.text}</p> : <Todo label="jedno zdanie, co to znaczy dla zawodnika" />}
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    <!-- Na telefonie karuzela: jeden trener na ekranie, licznik i strzałki nad kartami. -->
+    <div class="team-nav">
+      <div class="team-steps">
+        <p class="team-count" aria-live="polite">
+          <span data-team-now>01</span> / {total}
+        </p>
+        <div class="team-bars">
+          {
+            orderedCoaches.map((coach, i) => (
+              <button
+                type="button"
+                class="team-bar"
+                data-team-dot={i}
+                aria-label={`Pokaż: ${coach.name}`}
+                aria-current={i === 0 ? "true" : undefined}
+              />
+            ))
+          }
+        </div>
+      </div>
+      <div class="team-arrows">
+        <button type="button" class="team-arrow" data-team-prev aria-label="Poprzedni trener" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+        </button>
+        <button type="button" class="team-arrow" data-team-next aria-label="Następny trener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="team-grid rv kids" data-team-track>
       {
-        coaches.map((coach, i) => (
-          <article>
+        orderedCoaches.map((coach, i) => (
+          <article class="team-card" data-team-card={i}>
             <div class="zoom clip team-photo">
-              <Image src={coach.photo} alt={coach.photoAlt} widths={[400, 540]} sizes="(min-width: 1000px) 360px, 90vw" />
+              <Image
+                src={coach.photo}
+                alt={coach.photoAlt}
+                widths={[400, 600, 800]}
+                sizes="(min-width: 1100px) 290px, (min-width: 721px) 45vw, 90vw"
+                style={coach.photoPosition ? `object-position:${coach.photoPosition}` : undefined}
+              />
               {coach.headCoach && <span class="team-badge">Head coach</span>}
             </div>
             <div class="team-body">
               <p class="k-eyebrow">
-                {String(i + 1).padStart(2, "0")} · {coach.role}
+                {no(i)} · {coach.role}
               </p>
               <h3 class="team-name">{coach.name}</h3>
               <dl class="team-dl">
-                {coach.details.map(([label, value]) => (
+                {factRows(coach).map(([label, value]) => (
                   <div>
                     <dt>{label}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}
               </dl>
+              <p class="team-teaser">{coach.focus}</p>
+              <button type="button" class="k-link team-more" aria-haspopup="dialog" aria-controls="trener">
+                Poznaj {coach.nameAcc} <span class="k-chev" aria-hidden="true">→</span>
+              </button>
             </div>
           </article>
         ))
       }
     </div>
   </div>
+
+  <!-- Pełny opis trenera: okno na desktopie, panel wysuwany od dołu na telefonie. -->
+  <dialog id="trener" class="tm" data-team-dialog>
+    <div class="tm-sheet" data-team-sheet tabindex="-1">
+      {
+        orderedCoaches.map((coach, i) => (
+          <article class="tm-panel" data-team-panel hidden={i !== 0} aria-labelledby={`tm-name-${i}`}>
+            <div class="tm-photo">
+              <Image
+                src={coach.photo}
+                alt={coach.photoAlt}
+                widths={[480, 720, 960]}
+                sizes="(max-width: 720px) 100vw, 460px"
+                loading="lazy"
+                style={coach.photoPosition ? `object-position:${coach.photoPosition}` : undefined}
+              />
+              {coach.headCoach && <span class="team-badge">Head coach</span>}
+            </div>
+            <div class="tm-copy">
+              <p class="k-eyebrow">
+                {no(i)} · {coach.role}
+              </p>
+              <h3 class="tm-name" id={`tm-name-${i}`}>
+                {coach.name}
+              </h3>
+              <ul class="tm-tags">
+                {coach.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+              <div class="tm-bio">
+                {coach.bio.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+      <div class="tm-bar">
+        <p class="team-count tm-count"><span data-team-dnow>01</span> / {total}</p>
+        <div class="team-arrows">
+          <button type="button" class="team-arrow" data-team-dprev aria-label="Poprzedni trener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
+          <button type="button" class="team-arrow" data-team-dnext aria-label="Następny trener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <span class="tm-grab" aria-hidden="true"></span>
+    <button type="button" class="tm-close" data-team-close aria-label="Zamknij">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </dialog>
 </section>
 
 <style>
@@ -49,7 +176,6 @@ import { coaches } from "../data/team";
     gap: 24px;
   }
 
-  .team-h2,
   .team-lead {
     margin: 0;
   }
@@ -58,11 +184,63 @@ import { coaches } from "../data/team";
     max-width: 400px;
   }
 
+  .team-method {
+    margin: 56px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 28px;
+  }
+
+  .team-method li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--k-gray-300);
+  }
+
+  /* Znak „T” na początku kreski, jak w statystykach. */
+  .team-method li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -9px;
+    width: 2px;
+    height: 10px;
+    background: var(--k-tee);
+  }
+
+  .team-method p {
+    margin: 0;
+  }
+
+  .team-method-h {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .team-method-p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--k-gray-600);
+  }
+
   .team-grid {
     margin-top: 64px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 28px;
+  }
+
+  @media (min-width: 1100px) {
+    .team-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
   }
 
   .team-photo {
@@ -77,6 +255,7 @@ import { coaches } from "../data/team";
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 30%;
   }
 
   .team-badge {
@@ -128,4 +307,596 @@ import { coaches } from "../data/team";
     font-weight: 500;
     text-align: right;
   }
+
+  /* Cała karta otwiera opis; przycisk „Poznaj …” jest jej dostępnym odpowiednikiem. Przycisk na dole
+     karty, żeby w siatce stały w jednej linii niezależnie od długości zajawki. */
+  .team-card {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+  }
+
+  .team-card .team-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .team-teaser {
+    margin: 18px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--k-gray-600);
+  }
+
+  .team-more {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 18px 0 0;
+    border: 0;
+    background: none;
+    color: var(--k-ink);
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .team-card:hover .team-more .k-chev {
+    transform: translateX(4px);
+  }
+
+  .team-count {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--k-gray-600);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .team-count span {
+    color: var(--k-ink);
+  }
+
+  .team-arrows {
+    display: flex;
+    gap: 10px;
+  }
+
+  .team-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--k-gray-300);
+    background: var(--k-white);
+    color: var(--k-ink);
+    cursor: pointer;
+    transition:
+      opacity 0.2s,
+      border-color 0.2s;
+  }
+
+  .team-arrow:hover:not(:disabled) {
+    border-color: var(--k-gray-500);
+  }
+
+  .team-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .team-nav {
+    display: none;
+  }
+
+  /* ---------- Okno z opisem trenera ---------- */
+  /* Desktop: zdjęcie po lewej na całą wysokość, po prawej przewijany tekst, pod nim licznik i strzałki. */
+  .tm {
+    width: min(1040px, calc(100% - 48px));
+    max-width: none;
+    height: min(700px, calc(100dvh - 48px));
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--k-radius-lg);
+    background: var(--k-paper);
+    color: var(--k-ink);
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.35);
+  }
+
+  .tm::backdrop {
+    background: rgba(12, 10, 8, 0.62);
+    backdrop-filter: blur(6px);
+  }
+
+  .tm[open] {
+    animation: tm-in 0.45s var(--k-ease-out);
+  }
+
+  .tm[open]::backdrop {
+    animation: tm-fade 0.45s ease-out;
+  }
+
+  .tm.is-closing {
+    animation: tm-out 0.22s ease-in forwards;
+  }
+
+  .tm.is-closing::backdrop {
+    animation: tm-fade 0.22s ease-in reverse forwards;
+  }
+
+  .tm-sheet:focus {
+    outline: none;
+  }
+
+  .tm-sheet {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  /* Widoczny panel „znika” z układu, a jego zdjęcie i tekst trafiają wprost do siatki okna. */
+  .tm-panel {
+    display: contents;
+  }
+
+  .tm-panel[hidden] {
+    display: none;
+  }
+
+  .tm-photo {
+    position: relative;
+    grid-row: 1 / 3;
+    background: var(--k-black);
+  }
+
+  .tm-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .tm-copy {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 56px 56px 32px;
+  }
+
+  .tm-name {
+    margin: 10px 0 0;
+    font-size: clamp(32px, 3.4vw, 44px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .tm-tags {
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tm-tags li {
+    padding: 7px 14px;
+    border: 1px solid var(--k-gray-300);
+    border-radius: var(--k-radius-pill);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .tm-bio {
+    margin-top: 26px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--k-gray-600);
+  }
+
+  .tm-bio p {
+    margin: 0;
+  }
+
+  .tm-bio p + p {
+    margin-top: 14px;
+  }
+
+  .tm-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 56px 24px;
+    border-top: 1px solid var(--k-gray-200);
+  }
+
+  .tm-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--k-gray-300);
+    border-radius: 50%;
+    background: var(--k-white);
+    color: var(--k-ink);
+    cursor: pointer;
+  }
+
+  .tm-close:hover {
+    border-color: var(--k-gray-500);
+  }
+
+  .tm-grab {
+    display: none;
+  }
+
+  @keyframes tm-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+    }
+  }
+
+  @keyframes tm-out {
+    to {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+
+  @keyframes tm-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Telefon: panel od dołu na prawie cały ekran. Zdjęcie stoi u góry, przewija się tylko tekst pod nim,
+     licznik i strzałki są na dole; stała wysokość, żeby panel nie skakał przy zmianie trenera. */
+  @media (max-width: 720px) {
+    .tm {
+      width: 100%;
+      height: calc(100dvh - 40px);
+      max-height: none;
+      margin: auto 0 0;
+      border-radius: var(--k-radius-md) var(--k-radius-md) 0 0;
+    }
+
+    .tm[open] {
+      animation: tm-up 0.45s var(--k-ease-out);
+    }
+
+    .tm.is-closing {
+      animation: tm-down 0.25s ease-in forwards;
+    }
+
+    .tm-sheet {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .tm-photo {
+      grid-row: auto;
+      height: min(40dvh, 80vw);
+    }
+
+    /* Niski kadr: góra zdjęcia, żeby głowa nie była ucięta. */
+    .tm-photo img {
+      object-position: 50% 8%;
+    }
+
+    /* Tekst przewijany pod zdjęciem wygasa przy jego krawędzi zamiast urywać się w pół linii. */
+    .tm-copy {
+      padding: 24px var(--k-gutter) 28px;
+      -webkit-mask-image: linear-gradient(transparent, #000 18px);
+      mask-image: linear-gradient(transparent, #000 18px);
+    }
+
+    .tm-bio {
+      margin-top: 22px;
+      font-size: 16px;
+    }
+
+    .tm-tags li {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .tm-bar {
+      padding: 12px var(--k-gutter) calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .tm-close {
+      top: 14px;
+      right: 14px;
+      border-color: transparent;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+    }
+
+    .tm-grab {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      display: block;
+      width: 40px;
+      height: 4px;
+      translate: -50% 0;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+    }
+
+    @keyframes tm-up {
+      from {
+        transform: translateY(100%);
+      }
+    }
+
+    @keyframes tm-down {
+      to {
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tm[open],
+    .tm[open]::backdrop,
+    .tm.is-closing,
+    .tm.is-closing::backdrop {
+      animation: none;
+    }
+  }
+
+  /* Na telefonie karuzela: jedna karta na całą szerokość, przyciąganie do każdej karty. */
+  @media (max-width: 720px) {
+    .team-nav {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .team-steps {
+      flex: 1;
+      max-width: 180px;
+    }
+
+    .team-bars {
+      margin-top: 4px;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Pasek ma 2 px, ale przycisk 24 px wysokości, żeby dało się w niego trafić palcem. */
+    .team-bar {
+      flex: 1;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: linear-gradient(var(--k-gray-300), var(--k-gray-300)) center / 100% 2px no-repeat;
+      cursor: pointer;
+    }
+
+    .team-bar[aria-current="true"] {
+      background-image: linear-gradient(var(--k-ink), var(--k-ink));
+    }
+
+    .team-grid {
+      margin: 16px calc(-1 * var(--k-gutter)) 0;
+      padding: 0 var(--k-gutter) 4px;
+      display: flex;
+      align-items: flex-start;
+      /* Odstęp większy niż margines ekranu, żeby następna karta nie wystawała zza krawędzi. */
+      gap: calc(2 * var(--k-gutter));
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--k-gutter);
+      scrollbar-width: none;
+    }
+
+    .team-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .team-grid article {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    .team-photo {
+      aspect-ratio: 4 / 5;
+    }
+
+    .team-name {
+      font-size: 24px;
+    }
+  }
 </style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-team]");
+  const track = root?.querySelector<HTMLElement>("[data-team-track]");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Karuzela trenerów na telefonie: licznik, paski i strzałki śledzą przewinięcie, kliknięcie przewija do karty.
+  let showInCarousel = (_i: number) => {};
+  if (root && track) {
+    const cards = [...track.children] as HTMLElement[];
+    const bars = [...root.querySelectorAll<HTMLButtonElement>("[data-team-dot]")];
+    const prev = root.querySelector<HTMLButtonElement>("[data-team-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-team-next]");
+    const now = root.querySelector<HTMLElement>("[data-team-now]");
+    const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1) || 1;
+    let current = -1;
+
+    const render = () => {
+      const i = Math.min(cards.length - 1, Math.max(0, Math.round(track.scrollLeft / step())));
+      if (i === current) return;
+      current = i;
+      bars.forEach((bar, j) => (j === i ? bar.setAttribute("aria-current", "true") : bar.removeAttribute("aria-current")));
+      if (now) now.textContent = String(i + 1).padStart(2, "0");
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === cards.length - 1;
+    };
+    const go = (i: number, smooth = true) =>
+      track.scrollTo({ left: i * step(), behavior: smooth && !reduce.matches ? "smooth" : "auto" });
+    showInCarousel = (i) => go(i, false);
+
+    let frame = 0;
+    track.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(render);
+      },
+      { passive: true },
+    );
+    bars.forEach((bar, j) => bar.addEventListener("click", () => go(j)));
+    prev?.addEventListener("click", () => go(Math.max(0, current - 1)));
+    next?.addEventListener("click", () => go(Math.min(cards.length - 1, current + 1)));
+    render();
+  }
+
+  // Okno z pełnym opisem: otwiera je kliknięcie w kartę (lub przycisk „Poznaj …” w niej).
+  const dialog = root?.querySelector<HTMLDialogElement>("[data-team-dialog]");
+  if (root && dialog) {
+    const sheet = dialog.querySelector<HTMLElement>("[data-team-sheet]")!;
+    const panels = [...dialog.querySelectorAll<HTMLElement>("[data-team-panel]")];
+    const dnow = dialog.querySelector<HTMLElement>("[data-team-dnow]");
+    const dprev = dialog.querySelector<HTMLButtonElement>("[data-team-dprev]");
+    const dnext = dialog.querySelector<HTMLButtonElement>("[data-team-dnext]");
+    const phone = window.matchMedia("(max-width: 720px)");
+    let shown = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      shown = Math.min(panels.length - 1, Math.max(0, i));
+      panels.forEach((panel, j) => (panel.hidden = j !== shown));
+      dialog.setAttribute("aria-labelledby", `tm-name-${shown}`);
+      if (dnow) dnow.textContent = String(shown + 1).padStart(2, "0");
+      if (dprev) dprev.disabled = shown === 0;
+      if (dnext) dnext.disabled = shown === panels.length - 1;
+      sheet.scrollTop = 0;
+      panels[shown].querySelector<HTMLElement>(".tm-copy")?.scrollTo(0, 0);
+    };
+
+    const open = (i: number, from: HTMLElement) => {
+      opener = from;
+      show(i);
+      document.documentElement.style.overflow = "hidden";
+      dialog.classList.remove("is-closing");
+      dialog.style.transform = "";
+      dialog.showModal();
+      // Fokus na całe okno, nie na pierwszy przycisk (strzałkę), żeby nie świeciła się ramka fokusu.
+      sheet.focus({ preventScroll: true });
+    };
+
+    let closing = false;
+    const close = () => {
+      if (!dialog.open || closing) return;
+      if (reduce.matches) {
+        dialog.close();
+        return;
+      }
+      closing = true;
+      dialog.classList.add("is-closing");
+      dialog.addEventListener(
+        "animationend",
+        () => {
+          closing = false;
+          dialog.close();
+        },
+        { once: true },
+      );
+    };
+
+    dialog.addEventListener("close", () => {
+      dialog.classList.remove("is-closing");
+      dialog.style.transform = "";
+      document.documentElement.style.overflow = "";
+      // Karuzela na telefonie pokazuje trenera, którego oglądano ostatnio.
+      showInCarousel(shown);
+      opener?.focus({ preventScroll: true });
+    });
+
+    for (const card of root.querySelectorAll<HTMLElement>("[data-team-card]")) {
+      card.addEventListener("click", () => open(Number(card.dataset.teamCard), card.querySelector(".team-more") ?? card));
+    }
+    dprev?.addEventListener("click", () => show(shown - 1));
+    dnext?.addEventListener("click", () => show(shown + 1));
+    dialog.querySelector("[data-team-close]")?.addEventListener("click", close);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") show(shown - 1);
+      if (event.key === "ArrowRight") show(shown + 1);
+    });
+    // Kliknięcie w tło poza oknem zamyka je.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) close();
+    });
+
+    // Telefon: przeciągnięcie panelu w dół zamyka go: za zdjęcie zawsze, za tekst, gdy jest przewinięty do góry.
+    const textTop = () => panels[shown].querySelector<HTMLElement>(".tm-copy")?.scrollTop ?? 0;
+    let startY = 0;
+    let dragY = 0;
+    let dragging = false;
+    dialog.addEventListener(
+      "touchstart",
+      (event) => {
+        const onPhoto = (event.target as HTMLElement).closest(".tm-photo, .tm-grab");
+        if (!phone.matches || (!onPhoto && textTop() > 0)) return;
+        startY = event.touches[0].clientY;
+        dragY = 0;
+        dragging = true;
+      },
+      { passive: true },
+    );
+    dialog.addEventListener(
+      "touchmove",
+      (event) => {
+        if (!dragging) return;
+        dragY = event.touches[0].clientY - startY;
+        if (dragY <= 0) {
+          dialog.style.transform = "";
+          // Ruch w górę to zwykłe przewijanie tekstu, nie zamykanie.
+          if (dragY < 0) dragging = false;
+          return;
+        }
+        event.preventDefault();
+        dialog.style.transition = "none";
+        dialog.style.transform = `translateY(${dragY}px)`;
+      },
+      { passive: false },
+    );
+    dialog.addEventListener("touchend", () => {
+      if (!dragging) return;
+      dragging = false;
+      dialog.style.transition = "transform 0.25s var(--k-ease-out)";
+      if (dragY > 110) {
+        dialog.style.transform = "translateY(100%)";
+        dialog.addEventListener("transitionend", () => dialog.close(), { once: true });
+      } else {
+        dialog.style.transform = "";
+      }
+    });
+  }
+</script>

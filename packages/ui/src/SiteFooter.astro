@@ -76,8 +76,13 @@ const { columns, legal } = Astro.props;
   }
 
   @media (max-width: 560px) {
+    .foot {
+      font-size: 13px;
+    }
+
     .foot-cols {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 24px;
     }
   }
 
@@ -112,5 +117,29 @@ const { columns, legal } = Astro.props;
 
   .foot-bottom :global(a) {
     color: var(--k-gray-400);
+  }
+
+  @media (max-width: 560px) {
+    /* Wyższe linki, żeby dało się w nie trafić palcem. */
+    .foot-col {
+      gap: 0;
+    }
+
+    .foot-title {
+      margin-bottom: 4px;
+    }
+
+    .foot-col a,
+    .foot-col span {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+    }
+
+    .foot-bottom :global(a) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+    }
   }
 </style>

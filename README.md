@@ -4,7 +4,7 @@ Dwie strony jednej marki, wspólna identyfikacja (kierunek D z canvasa „Kapusz
 
 ```
 apps/
-  kapusz-tenis/   kapusz-tenis.pl — strona trenera i blog (Astro, statyczna)
+  kapusz-tenis/   kapusz-tennis.pl — strona trenera i blog (Astro, statyczna)
   academy/        Kapusz Tennis Academy — strona akademii z konfiguratorem (Astro + funkcja Netlify)
 packages/
   brand/          tokeny CSS, fonty (self-hosted), style bazowe, logo, dane kontaktowe
@@ -19,7 +19,7 @@ Wymagany Node 22 (`.nvmrc`). Wszystko uruchamiasz z katalogu głównego:
 | Komenda | Co robi |
 | --- | --- |
 | `npm install` | instaluje zależności wszystkich pakietów |
-| `npm run dev:tenis` | dev server kapusz-tenis.pl |
+| `npm run dev:tenis` | dev server kapusz-tennis.pl |
 | `npm run dev:academy` | dev server akademii |
 | `npm run build` | build obu stron |
 | `npm run check` | sprawdzanie typów (Astro + TypeScript) |
@@ -33,6 +33,8 @@ Wymagany Node 22 (`.nvmrc`). Wszystko uruchamiasz z katalogu głównego:
 - **Telefon, e-mail, adres, social media** — `packages/brand/src/contact.ts`.
 - **Wpisy bloga** — `apps/kapusz-tenis/src/content/blog/*.mdx`. Nazwa pliku to adres wpisu. Zdjęcia trafiają do `apps/kapusz-tenis/public/`, a galerię i sponsorów wstawiasz w treści przez `<Gallery images={frontmatter.gallery} />` i `<Sponsors items={frontmatter.sponsors} />`.
 - **Trenerzy akademii** — `apps/academy/src/data/team.ts`.
+- **Informacje przed zapisem (akademia)** — `apps/academy/src/data/info.ts`: punkty „jak pracujemy”, obiekt i zdjęcia, FAQ. Pole `null` nie pokazuje się na produkcji, a w dev widać w jego miejscu ramkę „Do uzupełnienia”.
+- **Cena kortu** — `COURT_PRICE` w `packages/booking/src/pricing.ts`. Dopóki jest `null`, ceny pokazują udział („¼ ceny kortu”), po uzupełnieniu kwotę za osobę.
 
 ## Formularz zgłoszeń (akademia)
 
@@ -59,13 +61,22 @@ Każda strona to osobny site Netlify podpięty do tego samego repo:
 
 | Site | Base directory | Package directory | Konfiguracja |
 | --- | --- | --- | --- |
-| kapusz-tenis.pl | `/` | `apps/kapusz-tenis` | `apps/kapusz-tenis/netlify.toml` |
+| kapusz-tennis.pl (obecnie) | `apps/kapusz-tenis/legacy-vite` | puste | `apps/kapusz-tenis/legacy-vite/netlify.toml` |
+| kapusz-tennis.pl (po przejściu na nową wersję) | `/` | `apps/kapusz-tenis` | `apps/kapusz-tenis/netlify.toml` |
 | akademia | `/` | `apps/academy` | `apps/academy/netlify.toml` |
 
 Deploy jest pomijany, gdy commit nie dotyka danej aplikacji ani `packages/` (`ignore` w `netlify.toml`).
 
+### Przejście kapusz-tennis.pl na nową wersję
+
+Do tego czasu produkcja buduje starą aplikację z `apps/kapusz-tenis/legacy-vite/`. Zmiany treści na żywej stronie (np. nowy wpis) wprowadzasz tam, a jeśli mają zostać po przejściu, także w `apps/kapusz-tenis/`.
+
+1. Netlify → site kapusz-tennis.pl → Build settings: Base directory `/`, Package directory `apps/kapusz-tenis`; wyczyść Build command i Publish directory (ustawia je `netlify.toml`).
+2. Deploys → Trigger deploy → Clear cache and deploy site.
+3. Po udanym wdrożeniu usuń `apps/kapusz-tenis/legacy-vite/`.
+
 ## Migracja z poprzedniej wersji
 
-- Stara aplikacja Vite + `vite-plugin-ssr` leży w `apps/kapusz-tenis/legacy-vite/` tylko do wglądu. Nie jest budowana i można ją usunąć.
+- Stara aplikacja Vite + `vite-plugin-ssr` leży w `apps/kapusz-tenis/legacy-vite/` i do czasu przejścia (patrz wyżej) obsługuje produkcję kapusz-tennis.pl. Lokalnie: `cd apps/kapusz-tenis/legacy-vite && npm ci && npm run build` (Node 18, wynik w `dist/client`).
 - Adresy URL, tytuły, opisy, canonicale, dane strukturalne i `sitemap.xml` zostały zachowane 1:1.
 - Poprzednia wersja instalowała service workera (PWA). `public/sw.js` i `public/registerSW.js` wyrejestrowują go i czyszczą cache u powracających odwiedzających. Zostaw je na kilka miesięcy.

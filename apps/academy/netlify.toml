@@ -8,4 +8,5 @@
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/academy packages package-lock.json"
 
 [build.environment]
-  NODE_VERSION = "22"
+  # Astro 7 wymaga Node >= 22.23.4; 24 jest sprawdzone lokalnie.
+  NODE_VERSION = "24"

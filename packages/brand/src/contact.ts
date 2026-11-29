@@ -5,7 +5,7 @@ export const contact = {
   phone: "+48605242945",
   phoneDisplay: "+48 605 242 945",
   phoneShort: "605 242 945",
-  email: "kapusztenis@gmail.com",
+  email: "kontakt@kapusz-tennis.pl",
   address: {
     street: "Lotnicza 72",
     postalCode: "54-155",
@@ -30,7 +30,7 @@ export const social = {
 export const addressLine = `${contact.address.street}, ${contact.address.postalCode} ${contact.address.city}`;
 
 export const sites = {
-  tenis: "https://kapusz-tenis.pl",
-  // TODO: docelowa domena akademii (ustawiana też przez SITE_URL w apps/academy).
-  academy: "https://akademia.kapusz-tenis.pl",
+  tenis: "https://kapusz-tennis.pl",
+  // Domena akademii (na Netlify można ją nadpisać zmienną SITE_URL w apps/academy).
+  academy: "https://akademia.kapusz-tennis.pl",
 } as const;

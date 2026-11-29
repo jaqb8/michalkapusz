@@ -1,0 +1,142 @@
+---
+/**
+ * Zgoda na pliki cookies zewnętrznych usług. Jedyna taka usługa to mapa Google w sekcji Kontakt:
+ * ładuje się od razu po zgodzie, a bez niej dopiero po kliknięciu „Pokaż mapę”.
+ * Wybór jest zapisany w localStorage; link „Ustawienia cookies” w stopce (#cookies) otwiera baner ponownie.
+ * Baner czeka na koniec intro, a na telefonie także na przewinięcie hero, żeby nie zasłaniać jego CTA.
+ */
+---
+
+<div class="cb" data-cookie-banner role="dialog" aria-label="Pliki cookies" aria-live="polite" hidden>
+  <p class="cb-text">
+    Używamy plików cookies usług zewnętrznych.{" "}
+    <a href="/polityka-prywatnosci/">Szczegóły</a>
+  </p>
+  <div class="cb-actions">
+    <button type="button" class="k-pill k-pill--sm" data-consent="maps">Zgadzam się</button>
+    <button type="button" class="k-pill k-pill--sm k-pill--ghost" data-consent="necessary">Tylko niezbędne</button>
+  </div>
+</div>
+
+<style>
+  .cb {
+    position: fixed;
+    left: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 90;
+    width: min(440px, calc(100% - 40px));
+    padding: 20px;
+    border: 1px solid var(--k-line-dark);
+    border-radius: var(--k-radius-sm);
+    background: rgba(11, 11, 12, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+    color: var(--k-snow);
+    animation: cb-in 0.6s var(--k-ease-out) both;
+  }
+
+  .cb[hidden] {
+    display: none;
+  }
+
+  .cb-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--k-gray-300);
+  }
+
+  .cb-text a {
+    color: var(--k-snow);
+    text-decoration-color: var(--k-accent);
+    text-underline-offset: 3px;
+  }
+
+  .cb-actions {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cb-actions .k-pill {
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 520px) {
+    .cb {
+      left: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      width: calc(100% - 24px);
+    }
+
+    .cb-actions .k-pill {
+      flex: 1;
+    }
+  }
+
+  @keyframes cb-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { getConsent, setConsent, type Consent } from "../scripts/consent";
+
+  const banner = document.querySelector<HTMLElement>("[data-cookie-banner]");
+  if (banner) {
+    const root = document.documentElement;
+    const show = () => {
+      banner.hidden = false;
+    };
+    // Na telefonie baner zasłaniałby CTA w hero, więc czeka, aż użytkownik przewinie pierwszy ekran.
+    const showWhenReady = () => {
+      if (!matchMedia("(max-width: 600px)").matches) return show();
+      const passed = () => window.scrollY > window.innerHeight * 0.6;
+      if (passed()) return show();
+      const onScroll = () => {
+        if (!passed()) return;
+        window.removeEventListener("scroll", onScroll);
+        show();
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+    };
+    // Intro trzyma klasę ki-on na <html>; baner pojawia się dopiero po jego zakończeniu.
+    const showAfterIntro = () => {
+      if (!root.classList.contains("ki-on")) return showWhenReady();
+      const watcher = new MutationObserver(() => {
+        if (root.classList.contains("ki-on")) return;
+        watcher.disconnect();
+        window.setTimeout(showWhenReady, 600);
+      });
+      watcher.observe(root, { attributes: true, attributeFilter: ["class"] });
+    };
+
+    if (getConsent() === null) showAfterIntro();
+
+    banner.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-consent]");
+      if (!button) return;
+      setConsent(button.dataset.consent as Consent);
+      banner.hidden = true;
+    });
+
+    document.addEventListener("click", (event) => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href$="#cookies"]');
+      if (!link) return;
+      event.preventDefault();
+      show();
+      banner.querySelector<HTMLButtonElement>("[data-consent]")?.focus();
+    });
+  }
+</script>

@@ -4,13 +4,17 @@ import netlify from "@astrojs/netlify";
 import react from "@astrojs/react";
 
 export default defineConfig({
-  // TODO: docelowa domena akademii; na Netlify ustaw zmienną SITE_URL.
-  site: process.env.SITE_URL ?? "https://akademia.kapusz-tenis.pl",
+  // Domena akademii; na Netlify można ją nadpisać zmienną SITE_URL.
+  site: process.env.SITE_URL ?? "https://akademia.kapusz-tennis.pl",
   trailingSlash: "ignore",
   // Strony są statyczne; tylko /api/booking działa na żądanie (funkcja Netlify).
   output: "static",
   // Obrazy optymalizowane przy buildzie (sharp), bez Netlify Image CDN: działa tak samo lokalnie i na produkcji.
-  adapter: netlify({ imageCDN: false }),
+  // Bez emulacji Edge Functions w dev: projekt ich nie ma, a emulator nie działa z aktualnym Deno (--allow-scripts).
+  adapter: netlify({
+    imageCDN: false,
+    devFeatures: { environmentVariables: false, images: true, edgeFunctions: false },
+  }),
   integrations: [react()],
   env: {
     schema: {

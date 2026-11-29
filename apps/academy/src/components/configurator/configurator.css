@@ -1,9 +1,18 @@
 /* Konfigurator treningu i formularz zgłoszenia (sekcja #cennik). */
 
 .cfg {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  --cfg-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  display: grid;
+  grid-template-columns: var(--cfg-columns);
+  gap: 28px;
+}
+
+/* Podgląd jest przyklejony tylko do ustawień; formularz leży poza tym obszarem. */
+.cfg-layout {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--cfg-columns);
+  align-items: start;
   gap: 28px;
 }
 
@@ -12,7 +21,6 @@
 .cfg-panel {
   position: sticky;
   top: calc(var(--k-nav-h) + 24px);
-  flex: 1.05 1 460px;
   min-width: 0;
   border-radius: var(--k-radius-lg);
   background: var(--k-black);
@@ -21,48 +29,52 @@
   overflow: hidden;
 }
 
-@media (max-width: 960px) {
-  .cfg-panel {
-    position: relative;
-    top: auto;
-  }
-}
-
-@media (max-width: 520px) {
-  .cfg-panel {
-    padding: 24px 20px;
-  }
-}
-
 .cfg-meta {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-family: var(--k-font-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: var(--k-tracking-eyebrow);
   text-transform: uppercase;
   color: var(--k-gray-500);
   white-space: nowrap;
 }
 
+/* Kort jest płaskim rzutem (SVG + znaczniki) liczonym w Configurator.tsx, bez CSS 3D. */
 .cfg-court-wrap {
   position: relative;
   height: 490px;
   margin-top: 8px;
-  perspective: 1000px;
-  perspective-origin: 50% 0%;
 }
 
-@media (max-width: 520px) {
-  .cfg-court-wrap {
-    height: 360px;
-  }
+.cfg-court {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 490px;
+  transform-origin: 50% 0;
+}
 
-  .cfg-court {
-    top: 42%;
-    transform: translate(-50%, -50%) rotateX(60deg) scale(0.78);
-  }
+.cfg-court-glow {
+  position: absolute;
+  left: 50%;
+  width: 460px;
+  height: 200px;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--k-accent) 32%, transparent), transparent);
+  pointer-events: none;
+}
+
+.cfg-lines {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 380px;
+  height: 490px;
+  translate: -50% 0;
+  overflow: visible;
 }
 
 @keyframes cfg-pulse {
@@ -76,42 +88,11 @@
   }
 }
 
-.cfg-court {
-  position: absolute;
-  left: 50%;
-  top: 45%;
-  width: 260px;
-  height: 563px;
-  /* Jedno "transform" zamiast "translate" + "transform": minifikator gubi translate, gdy występują razem. */
-  transform: translate(-50%, -50%) rotateX(60deg);
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--k-clay-top), var(--k-clay-bottom));
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 90px 160px -30px color-mix(in srgb, var(--k-accent) 45%, transparent);
-}
-
-.cfg-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
 .cfg-coach,
 .cfg-coach-pulse,
 .cfg-dot {
   position: absolute;
   border-radius: 50%;
-}
-
-.cfg-coach,
-.cfg-coach-pulse {
-  left: 50%;
-  top: 30%;
-  width: 24px;
-  height: 24px;
 }
 
 .cfg-coach {
@@ -126,14 +107,14 @@
 }
 
 .cfg-dot {
-  width: 22px;
-  height: 22px;
   translate: -50% -50%;
   background: var(--k-snow);
   box-shadow: 0 0 24px rgba(255, 255, 255, 0.75);
   transition:
     left 0.7s var(--k-ease-out),
     top 0.7s var(--k-ease-out),
+    width 0.7s var(--k-ease-out),
+    height 0.7s var(--k-ease-out),
     opacity 0.45s;
 }
 
@@ -163,9 +144,9 @@
 .cfg-legend {
   display: flex;
   gap: 16px;
-  font-family: var(--k-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: var(--k-tracking-eyebrow);
   text-transform: uppercase;
   color: var(--k-gray-500);
 }
@@ -190,10 +171,52 @@
   background: var(--k-snow);
 }
 
+.cfg-panel-foot > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.cfg-preview-price {
+  flex: 0 1 160px;
+  margin-top: 8px;
+}
+
+.cfg-preview-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.cfg-preview-price-num {
+  flex: none;
+  font-family: var(--k-font-display);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.cfg-preview-price-unit {
+  max-width: 150px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--k-gray-400);
+}
+
+.cfg-preview-price-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--k-gray-400);
+}
+
+.cfg-panel-open {
+  display: none;
+}
+
 /* ---------- Wybór ---------- */
 
 .cfg-side {
-  flex: 1 1 420px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -219,9 +242,9 @@
 }
 
 .cfg-step {
-  font-family: var(--k-font-mono);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   color: var(--k-gray-600);
 }
 
@@ -240,6 +263,7 @@
 }
 
 .cfg-tile {
+  position: relative;
   text-align: left;
   min-height: 84px;
   padding: 14px 16px;
@@ -258,9 +282,30 @@
   transform: translateY(-1px);
 }
 
+/* Wybrany kafelek: pełne wypełnienie i piłka w kolorze akcentu. */
 .cfg-tile[aria-pressed="true"] {
-  border-color: var(--k-accent);
-  box-shadow: inset 0 0 0 1px var(--k-accent);
+  border-color: var(--k-ink);
+  background: var(--k-ink);
+  color: var(--k-white);
+}
+
+.cfg-tile[aria-pressed="true"] .cfg-tile-sub {
+  color: var(--k-gray-400);
+}
+
+.cfg-tile[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--k-accent);
+}
+
+.cfg-tile--row[aria-pressed="true"]::after {
+  display: none;
 }
 
 .cfg-tile[aria-disabled="true"] {
@@ -291,6 +336,11 @@
   color: var(--k-gray-600);
 }
 
+/* Pod podglądem kortu na stronie bez opisu programu (zostaje w dialogu zgłoszenia). */
+.cfg-layout .cfg-desc {
+  display: none;
+}
+
 .cfg-glyph {
   font-size: 10px;
   letter-spacing: 2px;
@@ -301,6 +351,11 @@
     display: none;
   }
 
+  /* Na wąskich kafelkach piłka wchodziłaby na tekst; wypełnienie wystarcza. */
+  .cfg-tile[aria-pressed="true"]::after {
+    display: none;
+  }
+
   .cfg-tile {
     padding-inline: 12px;
   }
@@ -308,7 +363,6 @@
 
 /* ---------- Cena ---------- */
 
-.cfg-price,
 .bf {
   border-radius: var(--k-radius-md);
   background: var(--k-white);
@@ -317,47 +371,19 @@
 
 .cfg-price-label {
   margin: 0;
-  font-family: var(--k-font-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: var(--k-tracking-eyebrow);
   text-transform: uppercase;
   color: var(--k-gray-600);
 }
 
-.cfg-price-row {
-  margin: 10px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-
-.cfg-price-num {
-  font-family: var(--k-font-display);
-  font-weight: 800;
-  font-size: 96px;
-  line-height: 0.86;
-  letter-spacing: -0.01em;
-}
-
-.cfg-price-unit {
-  font-size: 17px;
-  color: var(--k-gray-600);
-}
-
-.cfg-price-note {
-  margin: 14px 0 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--k-gray-600);
-}
-
 .cfg-actions {
-  margin-top: 24px;
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 22px;
+  gap: 12px;
 }
 
 .cfg-actions .k-pill {
@@ -366,22 +392,286 @@
 }
 
 .cfg-call {
+  min-width: 148px;
+  border: 1px solid var(--k-gray-400);
+  background: var(--k-white);
   color: var(--k-ink);
+  font-weight: 500;
+  transition:
+    transform 0.25s var(--k-ease-out),
+    background-color 0.25s,
+    border-color 0.25s;
 }
 
-.cfg-fine {
-  margin: 20px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--k-gray-200);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--k-gray-600);
+.cfg-call:hover {
+  border-color: var(--k-ink);
+  background: var(--k-snow);
+  filter: none;
+}
+
+.cfg-call svg {
+  flex: none;
+}
+
+/* Przy układzie jednokolumnowym kort i bieżąca cena zostają nad wyborem. */
+@media (max-width: 960px) {
+  .cfg {
+    --cfg-columns: minmax(0, 1fr);
+  }
+
+  .cfg-layout {
+    display: block;
+  }
+
+  .cfg-panel {
+    top: calc(var(--k-nav-h) + 8px);
+    z-index: 5;
+    transform: translateZ(0);
+    overflow: clip;
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    min-height: 156px;
+    padding: 12px 16px;
+    border-radius: 20px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+  }
+
+  .cfg-panel:focus-within {
+    outline: 2px solid var(--k-accent);
+    outline-offset: 3px;
+  }
+
+  .cfg-meta,
+  .cfg-desc {
+    display: none;
+  }
+
+  .cfg-court-wrap {
+    height: 132px;
+    margin: 0;
+  }
+
+  .cfg-court {
+    left: 50%;
+    right: auto;
+    width: 380px;
+    margin-left: -190px;
+    transform: translateY(-6px) scale(0.28);
+  }
+
+  .cfg-panel-foot {
+    display: block;
+    min-width: 0;
+  }
+
+  .cfg-title {
+    font-size: 15px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .cfg-preview-price {
+    display: block;
+    margin-top: 8px;
+  }
+
+  .cfg-preview-price-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .cfg-preview-price-num {
+    flex: none;
+    font-family: var(--k-font-display);
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 0.95;
+  }
+
+  .cfg-preview-price-unit {
+    max-width: 150px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--k-gray-400);
+  }
+
+  .cfg-preview-price-note {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--k-gray-400);
+  }
+
+  .cfg-legend {
+    display: none;
+  }
+
+  .cfg-panel-open {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+
+  .cfg-side {
+    margin-top: 28px;
+    gap: 28px;
+  }
+
+  .cfg-tile {
+    scroll-margin-top: calc(var(--k-nav-h) + 188px);
+    scroll-margin-bottom: 16px;
+  }
+
+  .cfg-actions .k-pill {
+    width: 100%;
+    padding: 12px 16px;
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 /* ---------- Formularz ---------- */
 
-.cfg-form-wrap {
-  scroll-margin-top: calc(var(--k-nav-h) + 16px);
+/* WebKit po odblokowaniu dialogu przestaje przenosić overflow-x z body na viewport.
+   Jawne clip na html zachowuje granice strony bez tworzenia kontenera dla sticky. */
+html:has(.cfg) {
+  overflow-x: clip;
+}
+
+html:has(.booking-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.booking-dialog {
+  position: fixed;
+  top: var(--booking-top, 12px);
+  left: var(--booking-left, 12px);
+  width: var(--booking-width, calc(100% - 24px));
+  max-width: none;
+  height: var(--booking-height, calc(100vh - var(--booking-top, 12px) - 12px));
+  height: var(--booking-height, calc(100dvh - var(--booking-top, 12px) - 12px));
+  max-height: calc(100dvh - var(--booking-top, 12px) - 12px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--booking-radius, 20px);
+  background: var(--k-white);
+  color: var(--k-ink);
+  overflow: clip;
+  box-shadow: 0 24px 100px rgba(0, 0, 0, 0.35);
+}
+
+.booking-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.booking-dialog[open][data-direction="right"] {
+  display: grid;
+  grid-template-columns: var(--booking-preview-width) var(--booking-form-width);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.booking-dialog-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Podczas zmiany rozmiaru Safari nie powinno przewijać formularza do przycisku zamknięcia. */
+.booking-dialog[data-animating] .booking-dialog-body {
+  overflow: clip;
+}
+
+.booking-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(5px);
+  animation: booking-backdrop-in 260ms ease-out both;
+}
+
+.booking-dialog[data-closing]::backdrop {
+  animation: booking-backdrop-out 260ms ease-in both;
+}
+
+.booking-dialog-preview {
+  position: relative;
+  top: auto;
+  z-index: auto;
+  flex: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: clip;
+}
+
+.booking-dialog[data-direction="right"] .booking-dialog-preview {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.booking-dialog-tools {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.booking-dialog-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 12px 12px 0 0;
+  border: 1px solid var(--k-gray-300);
+  border-radius: 50%;
+  background: var(--k-white);
+  color: var(--k-ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.booking-dialog .bf {
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+
+.booking-dialog .bf-h {
+  margin-top: 18px;
+}
+
+@media (max-width: 520px) {
+  .booking-dialog .bf {
+    padding: 24px 20px;
+  }
+}
+
+@keyframes booking-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes booking-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes bf-in {
@@ -410,7 +700,6 @@
   letter-spacing: -0.025em;
 }
 
-.bf-sub,
 .bf-done-p {
   margin: 8px 0 0;
   font-size: 15px;
@@ -471,7 +760,7 @@
 .bf textarea:focus {
   outline: none;
   border-color: var(--k-ink);
-  box-shadow: 0 0 0 3px rgba(29, 29, 31, 0.12);
+  box-shadow: 0 0 0 3px rgba(28, 26, 24, 0.12);
 }
 
 .bf [aria-invalid="true"] {

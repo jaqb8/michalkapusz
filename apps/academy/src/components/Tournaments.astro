@@ -4,34 +4,19 @@ import wide from "../assets/tournaments/kapusz-cup-wide.jpg";
 import tourTrophy from "../assets/tournaments/tour-trophy.jpg";
 import tourMatch from "../assets/tournaments/tour-match.jpg";
 import cupTrophies from "../assets/tournaments/cup-trophies.jpg";
-import cimone from "../assets/partners/sponsor-cimone.png";
-import fizjo from "../assets/partners/sponsor-fizjoterapia-lukasz-szepanski.png";
-import kampol from "../assets/partners/sponsor-kampol.png";
-import suszarnia from "../assets/partners/sponsor-suszarnia.png";
-import vorwerk from "../assets/partners/sponsor-vorwerk.png";
-import wesling from "../assets/partners/sponsor-wesling.png";
 
 const photos = [
-  { src: tourTrophy, alt: "Puchar za pierwsze miejsce w Kapusz Tennis Tour", caption: "Kapusz Tennis Tour — puchar" },
-  { src: tourMatch, alt: "Zawodnik przed serwisem podczas Kapusz Tennis Tour", caption: "Kapusz Tennis Tour — mecz" },
-  { src: cupTrophies, alt: "Statuetki za zwycięstwo w Kapusz Cup", caption: "Kapusz Cup — trofea" },
-];
-
-const partners = [
-  { src: cimone, alt: "Cimone" },
-  { src: fizjo, alt: "Fizjoterapia Łukasz Szefner" },
-  { src: kampol, alt: "Kampol" },
-  { src: suszarnia, alt: "Suszarnia Sushi Bar" },
-  { src: vorwerk, alt: "Vorwerk" },
-  { src: wesling, alt: "Wesling Kruszywa" },
+  { src: tourTrophy, alt: "Puchar za pierwsze miejsce w Kapusz Tennis Tour" },
+  { src: tourMatch, alt: "Zawodnik przed serwisem podczas Kapusz Tennis Tour" },
+  { src: cupTrophies, alt: "Statuetki za zwycięstwo w Kapusz Cup" },
 ];
 ---
 
-<section id="turnieje" class="k-dark">
+<section id="turnieje" class="k-dark k-spot">
   <div class="tr-head rv">
-    <p class="k-eyebrow k-eyebrow--accent fade">Turnieje akademii</p>
-    <h2 class="k-h2 k-h2--xl"><span class="ln"><span>Sprawdzian.</span></span></h2>
-    <p class="k-lead fade tr-lead">Kapusz Cup i Kapusz Tennis Tour — tu trening zamienia się w wynik.</p>
+    <p class="k-eyebrow k-tee fade">Turnieje akademii</p>
+    <h2 class="k-h2"><span class="ln"><span>Kapusz Cup i&nbsp;Kapusz Tennis Tour</span></span></h2>
+    <p class="k-lead fade tr-lead">Własne turnieje akademii — tu trening zamienia się w wynik.</p>
   </div>
   <div class="tr-wide-wrap rv">
     <div class="wide tr-wide">
@@ -46,17 +31,9 @@ const partners = [
           <div class="zoom clip tr-photo">
             <Image src={photo.src} alt={photo.alt} widths={[400, 800]} sizes="(min-width: 1000px) 380px, 90vw" />
           </div>
-          <figcaption class="k-eyebrow tr-cap">{photo.caption}</figcaption>
         </figure>
       ))
     }
-  </div>
-</section>
-
-<section class="k-snow">
-  <div class="tr-partners rv kids">
-    <p class="k-eyebrow tr-partners-h">Partnerzy turniejów</p>
-    {partners.map((p) => <Image src={p.src} alt={p.alt} height={46} class="tr-logo" />)}
   </div>
 </section>
 
@@ -106,9 +83,9 @@ const partners = [
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    font-family: var(--k-font-mono);
     font-size: 12px;
-    letter-spacing: 0.08em;
+    font-weight: 600;
+    letter-spacing: var(--k-tracking-eyebrow);
     text-transform: uppercase;
     color: var(--k-gray-300);
   }
@@ -118,7 +95,7 @@ const partners = [
     margin: 0 auto;
     padding: 22px var(--k-gutter) 170px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
     gap: 22px;
   }
 
@@ -139,32 +116,44 @@ const partners = [
     object-fit: cover;
   }
 
-  .tr-cap {
-    margin-top: 14px;
-    letter-spacing: 0.06em;
-  }
+  @media (max-width: 720px) {
+    .tr-head {
+      padding: 104px var(--k-gutter) 44px;
+    }
 
-  .tr-partners {
-    max-width: var(--k-container);
-    margin: 0 auto;
-    padding: 64px var(--k-gutter);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 28px 56px;
-  }
+    .tr-lead {
+      font-size: 19px;
+    }
 
-  .tr-partners-h {
-    width: 100%;
-    text-align: center;
-  }
+    .tr-wide {
+      height: auto;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--k-radius-md);
+    }
 
-  .tr-logo {
-    height: 40px;
-    width: auto;
-    filter: grayscale(1);
-    mix-blend-mode: multiply;
-    opacity: 0.85;
+    .tr-wide-cap {
+      padding: 72px 20px 18px;
+    }
+
+    /* Zdjęcia w poziomym pasku zamiast trzech pełnych kadrów jeden pod drugim. */
+    .tr-row {
+      padding: 16px var(--k-gutter) 96px;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--k-gutter);
+      scrollbar-width: none;
+    }
+
+    .tr-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tr-row figure {
+      flex: 0 0 72%;
+      scroll-snap-align: start;
+    }
   }
 </style>
