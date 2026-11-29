@@ -1,0 +1,28 @@
+---
+import Base from "../layouts/Base.astro";
+import Chrome from "../components/Chrome.astro";
+import Hero from "../components/Hero.astro";
+import Intro from "../components/intro/Intro.astro";
+import Team from "../components/Team.astro";
+import Pricing from "../components/Pricing.astro";
+import Tournaments from "../components/Tournaments.astro";
+import Contact from "../components/Contact.astro";
+import Faq from "../components/Faq.astro";
+import Testimonials from "@kapusz/ui/Testimonials.astro";
+---
+
+<Base
+  title="Kapusz Tennis Academy — szkoła tenisa we Wrocławiu | Michał Kapusz"
+  description="Akademia tenisa we Wrocławiu: zespół licencjonowanych trenerów, jedna metodyka head coacha Michała Kapusza. Treningi dla dzieci, juniorów i dorosłych."
+>
+  <Intro slot="intro" />
+  <Chrome>
+    <Hero />
+    <Team />
+    <Pricing />
+    <Tournaments />
+    <Testimonials />
+    <Faq />
+    <Contact />
+  </Chrome>
+</Base>

@@ -1,0 +1,810 @@
+---
+import { getImage } from "astro:assets";
+import logoMark from "@kapusz/brand/assets/logo-mark.webp";
+import facility from "../assets/hero/facility.jpg";
+import facilityMobile from "../assets/hero/facility-mobile.jpg";
+import coaches from "../assets/hero/team-a2.webp";
+import { coaches as team } from "../data/team";
+import { SIGN_ANCHORS } from "./intro/neon-layout";
+import SignLight from "./intro/SignLight.astro";
+
+// Tła są kadrowane tak, żeby szyld budynku stał nad głową Michała: na desktopie na 11,5–20%
+// wysokości kadru tła (głowy od 21%), na telefonie 14 px nad głową. Rozmycie i przyciemnienie
+// są wypalone w plikach; po zmianie kadru trzeba je wygenerować ponownie ze źródłowych zdjęć.
+
+// Poświata latarni ośrodka: środek i szerokość w % kadru tła na desktopie (x, y, w) i na telefonie
+// (mx, my, mw), opóźnienie łagodnego rozświetlenia. Na telefonie prawy słup jest poza kadrem.
+const floods = [
+  { x: 15.1, y: -2.3, w: 9, mx: 15.7, my: 3.4, mw: 20, delay: ".1s" },
+  { x: 11.1, y: 17, w: 4.5, mx: 10.9, my: 13.7, mw: 12, delay: ".12s" },
+  { x: 88.1, y: 17, w: 4.5, mx: 88.2, my: 13.7, mw: 12, delay: ".2s" },
+  { x: 84.8, y: -2.3, w: 9, mx: 84, my: 3.4, mw: 20, delay: ".28s" },
+];
+
+// Tło ma osobny kadr na telefon (pion), więc idzie przez <picture> zamiast <Image>.
+const plate = await getImage({ src: facility, widths: [1080, facility.width], format: "webp" });
+const plateMobile = await getImage({ src: facilityMobile, widths: [640, facilityMobile.width], format: "webp" });
+
+// Prostokąt szyldu na zdjęciu tła: intro ląduje neonem dokładnie w tym miejscu.
+const [ax, ay, aw, ah] = SIGN_ANCHORS.desktop;
+const [amx, amy, amw, amh] = SIGN_ANCHORS.mobile;
+const anchorStyle = `--x:${ax}%;--y:${ay}%;--w:${aw}%;--h:${ah}%;--mx:${amx}%;--my:${amy}%;--mw:${amw}%;--mh:${amh}%`;
+
+// Trenerzy (team-a2.webp, proporcje 600 × 580, przezroczyste tło): kadr złożony z pojedynczych portretów,
+// Michał (KTA-3) z przodu, KTA-2-2, KTA-4 i KTA-2 w rzędzie za nim, przyciemnieni. Ten sam kadr i te same
+// proporcje na telefonie i na desktopie; szerokość (--tw) i położenie są w CSS.
+// Środki głów jako ułamek kadru (mx, my) i promień reflektora r (Michał stoi bliżej, więc jest większy).
+// Po zmianie zdjęć zmierzyć na nowo (skrypt składający kadr wypisuje środki głów).
+const heads = [
+  { mx: 0.267, my: 0.135, r: 1 },
+  { mx: 0.481, my: 0.267, r: 1.45 },
+  { mx: 0.723, my: 0.142, r: 1 },
+  { mx: 0.49, my: 0.084, r: 0.9 },
+];
+const teamImg = await getImage({ src: coaches, widths: [600, 1200, 1800, coaches.width], format: "webp" });
+// Przewijana scena: każdy trener ma swoje okno (w % przewinięcia sceny), w którym stoi w reflektorze
+// z podpisem. Okna lekko na siebie zachodzą, żeby światło przechodziło płynnie od osoby do osoby.
+const slots = team.map((coach, i) => ({ coach, ...heads[i], from: 14 + i * 19, to: 34 + i * 19 }));
+const imgSizes = "max(100vw, 160vh)";
+---
+
+<section id="top" class="scene" data-scene>
+  <div class="stage">
+    <div class="push">
+      <div class="settle">
+        <div class="plate" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 600px)" srcset={plateMobile.srcSet.attribute} sizes="640px" />
+            <img
+              src={plate.src}
+              srcset={plate.srcSet.attribute}
+              sizes={imgSizes}
+              alt=""
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="plate-on fill"
+            />
+          </picture>
+          {
+            floods.map((f) => (
+              <div
+                class="flood"
+                style={`--x:${f.x}%;--y:${f.y}%;--w:${f.w}%;--mx:${f.mx}%;--my:${f.my}%;--mw:${f.mw}%;animation-delay:${f.delay}`}
+              />
+            ))
+          }
+          <span class="sign-anchor" style={anchorStyle}><SignLight /></span>
+        </div>
+        <img
+          src={teamImg.src}
+          srcset={teamImg.srcSet.attribute}
+          sizes="(max-width: 600px) 600px, max(48vw, 683px)"
+          width={coaches.width}
+          height={coaches.height}
+          alt="Trenerzy Kapusz Tennis Academy — head coach Michał Kapusz z zespołem"
+          loading="eager"
+          decoding="async"
+          class="coaches"
+        />
+        <div class="glow" aria-hidden="true"></div>
+        {
+          slots.map((s) => (
+            <div
+              class="spot"
+              style={`--mx:${s.mx};--my:${s.my};--r:${s.r};--from:${s.from}%;--to:${s.to}%`}
+              aria-hidden="true"
+            />
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="sheen-wrap" aria-hidden="true"><div class="sheen"></div></div>
+
+    <div class="hero-copy">
+      <div class="rise brand" style="animation-delay: 1.5s">
+        <img src={logoMark.src} width={logoMark.width} height={logoMark.height} alt="" />
+        <span>Kapusz Tennis Academy</span>
+      </div>
+      <h1 class="k-h1 hero-h1">
+        <span class="mask"><span style="animation-delay: 1.6s">Zbuduj swoją grę.</span></span>
+      </h1>
+      <p class="rise hero-lead" style="animation-delay: 1.9s">
+        Zespół licencjonowanych trenerów i jedna metodyka. Head coach Michał Kapusz osobiście pilnuje postępów
+        każdego zawodnika.
+      </p>
+      <div class="rise k-actions hero-actions" style="animation-delay: 2.05s">
+        <a class="k-pill" href="#cennik">Zapisz się na trening</a>
+        <a class="k-link" href="#zespol">Poznaj zespół <span class="k-chev" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    {
+      slots.map((s, i) => (
+        <div
+          class:list={["cap", { "cap--head": s.coach.headCoach }]}
+          style={`--p:${s.mx};--from:${s.from}%;--to:${s.to}%`}
+          aria-hidden="true"
+        >
+          <p class="k-eyebrow k-eyebrow--accent">
+            {String(i + 1).padStart(2, "0")} — {s.coach.role}
+          </p>
+          <p class="cap-name">{s.coach.name}</p>
+          <p class="cap-sub">{s.coach.focus}</p>
+        </div>
+      ))
+    }
+    <div class="finale" aria-hidden="true">
+      <p class="finale-h">Jeden zespół.<br /><span class="k-muted">Jedna metoda.</span></p>
+      <div class="k-actions finale-actions">
+        <a class="k-pill" href="#cennik" tabindex="-1">Zapisz się na trening</a>
+        <a class="k-link" href="#zespol" tabindex="-1">Poznaj zespół <span class="k-chev" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="cue-wrap" aria-hidden="true"><div class="cue"></div></div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Układ sceny ---------- */
+  /* Hero ma wysokość ekranu (--hero-h), także bez przewijanej sceny (np. przeglądarki bez scroll-driven
+     animations, ograniczenie ruchu, bardzo wysokie ekrany). */
+  .scene {
+    --hero-h: max(560px, 100vh);
+    position: relative;
+    margin-top: calc(var(--k-nav-h) * -1);
+    height: var(--hero-h);
+    background: var(--k-black);
+  }
+
+  @supports (height: 100svh) {
+    .scene {
+      --hero-h: max(560px, 100svh);
+    }
+  }
+
+  /* --tw: szerokość kadru trenerów. Na desktopie tak jak na telefonie: skrzyżowane ręce Michała
+     (70,25% szerokości kadru od jego góry) kończą się przy górze nagłówka (tekst zajmuje ok. 284 px
+     od dołu), ale nie szerzej niż połowa klatki. --H to wysokość sceny, --F szerokość klatki 16:10
+     (co najmniej tak wysokiej jak scena), pozycja klatki liczona jak w .push. */
+  .stage {
+    --H: var(--hero-h);
+    --F: max(100vw, 1.6 * var(--H));
+    --tw: max(
+      300px,
+      min(
+        0.503 * var(--F),
+        (var(--H) - 270px - max(0.44 * var(--H), 65px + 0.258 * var(--F)) + 0.19875 * var(--F)) / 0.7025
+      )
+    );
+    position: relative;
+    top: 0;
+    height: var(--H);
+    overflow: hidden;
+    background: var(--k-black);
+  }
+
+  /* Na szerokich, niskich ekranach kadr schodzi niżej, żeby szyld nad głowami (od 11,6% wysokości
+     kadru, z zapasem na zoom 1,07) nie chował się pod nawigacją: 0,258 = 1,07 × 0,384 / 1,6. */
+  .push {
+    position: absolute;
+    left: 50%;
+    top: max(44%, calc(65px + var(--F) * 0.258));
+    width: var(--F);
+    aspect-ratio: 16 / 10;
+    translate: -50% -50%;
+  }
+
+  .settle,
+  .plate {
+    position: absolute;
+    inset: 0;
+  }
+
+  .plate {
+    opacity: 0.85;
+  }
+
+  .plate .fill {
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Kadr trenerów na środku klatki, głowy tylnego rzędu od ok. 22% jej wysokości, pod szyldem.
+     Zdjęcia są z jasnej hali; lekko przygaszone i ocieplone, żeby pasowały do wieczornego tła. */
+  .coaches {
+    position: absolute;
+    left: calc(50% - var(--tw) / 2);
+    top: 18.2%;
+    width: var(--tw);
+    height: auto;
+    filter: brightness(0.92) sepia(0.08) drop-shadow(0 0 22px rgba(170, 190, 255, 0.14));
+  }
+
+  .glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(40% 34% at 50% 6%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 72%);
+    mix-blend-mode: screen;
+  }
+
+  .sign-anchor {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    pointer-events: none;
+  }
+
+  .flood {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    aspect-ratio: 1.6 / 1;
+    translate: -50% -50%;
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 224, 186, 0.3),
+      rgba(255, 224, 186, 0.07) 45%,
+      rgba(255, 224, 186, 0)
+    );
+    mix-blend-mode: screen;
+    animation: hero-flood 1.5s ease-in-out both;
+  }
+
+  /* Reflektor na jednym trenerze (środek nieco pod głową, żeby łapał też tors); reszta zostaje w cieniu. */
+  .spot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(
+      ellipse calc(var(--r) * 0.19 * var(--tw)) calc(var(--r) * 0.22 * var(--tw)) at
+        calc(50% + (var(--mx) - 0.5) * var(--tw)) calc(18.2% + (var(--my) * 0.967 + var(--r) * 0.053) * var(--tw)),
+      rgba(0, 0, 0, 0) 45%,
+      rgba(0, 0, 0, 0.86) 100%
+    );
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(130% 100% at 50% 34%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.62) 100%),
+      radial-gradient(70% 60% at 50% 100%, rgba(0, 0, 0, 0.97) 45%, rgba(0, 0, 0, 0) 100%),
+      linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0) 13%,
+        rgba(0, 0, 0, 0) 40%,
+        rgba(0, 0, 0, 0.6) 62%,
+        rgba(0, 0, 0, 0.92) 86%,
+        #000 100%
+      );
+  }
+
+  .sheen-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sheen {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0));
+    mix-blend-mode: screen;
+    animation: hero-sheen 2s ease-in-out 1.9s both;
+  }
+
+  /* ---------- Tekst ---------- */
+  .hero-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 48px;
+    padding: 0 var(--k-gutter);
+    text-align: center;
+  }
+
+  .brand {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .brand img {
+    height: 26px;
+    width: auto;
+  }
+
+  .hero-h1 {
+    margin-top: 0;
+  }
+
+  .mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+
+  .mask > span {
+    display: block;
+    animation: hero-line-up 1.1s var(--k-ease-out) both;
+  }
+
+  .hero-lead {
+    margin: 16px auto 0;
+    max-width: 660px;
+    font-size: var(--k-text-lead);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--k-gray-400);
+  }
+
+  .hero-actions,
+  .finale-actions {
+    margin-top: 24px;
+    justify-content: center;
+  }
+
+  .cap,
+  .finale {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cap p {
+    margin: 0;
+  }
+
+  /* Podpis stoi pod trenerem w reflektorze: --p to środek jego głowy w ułamku szerokości kadru trenerów,
+     przycięty tak, żeby nie wyjść poza ekran. */
+  .cap {
+    --cw: 360px;
+    left: clamp(
+      calc(var(--k-gutter) + var(--cw) / 2),
+      calc(50% + (var(--p) - 0.5) * var(--tw)),
+      calc(100% - var(--k-gutter) - var(--cw) / 2)
+    );
+    bottom: 80px;
+    width: var(--cw);
+    translate: -50% 0;
+    text-align: center;
+  }
+
+  .cap--head {
+    --cw: 460px;
+  }
+
+  .cap .cap-name {
+    margin-top: 12px;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .cap--head .cap-name {
+    font-size: 56px;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .cap .cap-sub {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--k-gray-400);
+  }
+
+  .finale {
+    left: 0;
+    right: 0;
+    bottom: 72px;
+    padding: 0 var(--k-gutter);
+    text-align: center;
+  }
+
+  .finale-h {
+    margin: 0;
+    font-size: clamp(44px, 6vw, 88px);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: var(--k-tracking-tight);
+  }
+
+  .cue-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    translate: -50% 0;
+    display: none;
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .cue {
+    width: 1px;
+    height: 40px;
+    background: var(--k-snow);
+    animation: hero-cue 2.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  }
+
+  /* ---------- Animacje wejścia ---------- */
+  .plate-on {
+    animation: hero-plate 1.5s ease-in-out 0.1s both;
+  }
+
+  .settle {
+    animation: hero-settle 4.4s var(--k-ease-out) both;
+  }
+
+  /* Trenerzy wchodzą razem, jednym łagodnym pojawieniem, gdy tło już się rozświetla. */
+  .coaches {
+    animation: hero-expose 1.4s var(--k-ease-out) 0.5s both;
+  }
+
+  .glow {
+    animation: hero-plate 1.4s ease-out 0.5s both;
+  }
+
+  .rise {
+    animation: hero-rise 1s var(--k-ease-out) both;
+  }
+
+  /* ---------- Tryb przewijany (desktop, przeglądarki ze scroll-driven animations) ---------- */
+  .scene.motion {
+    height: 4800px;
+    view-timeline-name: --scene;
+  }
+
+  .motion .stage {
+    --H: 100vh;
+    position: sticky;
+  }
+
+  .motion .cue-wrap {
+    display: block;
+  }
+
+  .motion .hero-copy,
+  .motion .spot,
+  .motion .cap,
+  .motion .finale,
+  .motion .push,
+  .motion .cue-wrap {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --scene;
+    animation-range: contain 0% contain 100%;
+  }
+
+  .motion .hero-copy {
+    animation-name: hero-out;
+  }
+  /* Reflektor i podpis grają w oknie przewinięcia danego trenera (--from, --to z atrybutu style). */
+  .motion .spot {
+    animation-name: hero-spot;
+    animation-range: contain var(--from) contain var(--to);
+  }
+  .motion .cap {
+    animation-name: hero-cap;
+    animation-range: contain var(--from) contain var(--to);
+  }
+  .motion .finale {
+    animation-name: hero-finale;
+    pointer-events: auto;
+  }
+  .motion .push {
+    animation-name: hero-push;
+  }
+  .motion .cue-wrap {
+    animation-name: hero-cue-out;
+  }
+
+  /* Telefon: scena ma wysokość widocznego ekranu (z paskami przeglądarki), żeby CTA było widać od razu. */
+  @media (max-width: 600px) {
+    .scene {
+      --hero-h: clamp(600px, 100vh, 900px);
+    }
+
+    @supports (height: 100svh) {
+      .scene {
+        --hero-h: clamp(600px, 100svh, 900px);
+      }
+    }
+
+    .scene,
+    .stage {
+      height: var(--hero-h);
+    }
+
+    .stage {
+      --tw: 600px;
+    }
+
+    /* Mniejszy kadr trenerów; twarze w górnej części ekranu, nad tekstem. */
+    .push {
+      top: max(calc(29% + 114px), 351px);
+      width: 1080px;
+    }
+
+    /* Kadr trenerów ma tu stałe 600 × 580 px, wyśrodkowany i przypięty do kadru sceny jak tło: głowy
+       tylnego rzędu ok. 50 px pod szyldem, torsy schodzą do tekstu. Szerszy niż ekran, żeby skrajni
+       trenerzy nie kończyli się ostrą krawędzią. */
+    .coaches {
+      top: 119px;
+    }
+
+    /* Niskie telefony: tekst zaczyna się wyżej, więc zespół maleje od góry (głowy dalej pod szyldem),
+       żeby twarz Michała nie wchodziła pod nagłówek. */
+    @media (max-height: 780px) {
+      .coaches {
+        scale: 0.86;
+        transform-origin: 50% 0;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .coaches {
+        scale: 0.74;
+      }
+    }
+
+    /* Tło ma tu własny pionowy kadr 640 × 940, przypięty do kadru trenerów (1080 × 675), a nie do
+       ekranu: szyld stoi zawsze tyle samo nad głową, a kadr pokrywa scenę 600–900 px na każdym telefonie. */
+    .plate {
+      inset: auto;
+      left: 220px;
+      top: -60px;
+      width: 640px;
+      height: 940px;
+    }
+
+    .flood {
+      left: var(--mx);
+      top: var(--my);
+      width: var(--mw);
+    }
+
+    .sign-anchor {
+      left: var(--mx);
+      top: var(--my);
+      width: var(--mw);
+      height: var(--mh);
+    }
+
+    .hero-copy {
+      bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .brand {
+      display: inline-flex;
+      font-size: 15px;
+    }
+
+    .brand img {
+      height: 22px;
+    }
+
+    .hero-h1 {
+      margin-top: 12px;
+      font-size: clamp(36px, 10.4vw, 46px);
+    }
+
+    .hero-lead {
+      margin-top: 14px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .hero-actions {
+      margin-top: 22px;
+      gap: 4px 24px;
+    }
+  }
+
+  /* ---------- Klatki kluczowe ---------- */
+  @keyframes hero-expose {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-settle {
+    from {
+      transform: scale(1.07);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-line-up {
+    from {
+      transform: translateY(108%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes hero-sheen {
+    0% {
+      transform: translateX(-60%) skewX(-16deg);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(260%) skewX(-16deg);
+      opacity: 0;
+    }
+  }
+  @keyframes hero-plate {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes hero-flood {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes hero-cue {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    45% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    55% {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+  @keyframes hero-out {
+    0%,
+    5% {
+      opacity: 1;
+      transform: none;
+    }
+    13%,
+    100% {
+      opacity: 0;
+      transform: translateY(-48px);
+    }
+  }
+  /* Względem okna trenera (animation-range): wejście, przytrzymanie, wyjście. */
+  @keyframes hero-spot {
+    0% {
+      opacity: 0;
+    }
+    22%,
+    78% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes hero-cap {
+    0%,
+    11% {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    33%,
+    70% {
+      opacity: 1;
+      transform: none;
+    }
+    93%,
+    100% {
+      opacity: 0;
+      transform: translateY(-32px);
+    }
+  }
+  @keyframes hero-finale {
+    0%,
+    88% {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    95%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-push {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.07);
+    }
+  }
+  @keyframes hero-cue-out {
+    0%,
+    3% {
+      opacity: 1;
+    }
+    8%,
+    100% {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  // Scena przewijana tylko tam, gdzie ma sens: szeroki ekran, nie za wysoki, wsparcie scroll-driven animations
+  // i brak preferencji ograniczenia ruchu. W pozostałych przypadkach hero jest statyczne.
+  const scene = document.querySelector<HTMLElement>("[data-scene]");
+  if (scene) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      let ok = false;
+      try {
+        ok =
+          !reduce.matches &&
+          window.innerHeight < 1400 &&
+          window.innerWidth > 900 &&
+          CSS.supports("animation-timeline: view()");
+      } catch {
+        ok = false;
+      }
+      scene.classList.toggle("motion", ok);
+    };
+    update();
+    window.addEventListener("resize", update);
+  }
+</script>

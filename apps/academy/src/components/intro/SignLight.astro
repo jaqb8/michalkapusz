@@ -1,0 +1,95 @@
+---
+import { BALL, LETTERS, LINE_LEFT, LINE_RIGHT, STEM, STROKE, SUBTITLE } from "./logo-paths";
+import { SIGN_LAYOUTS, VIEW_BOXES, type NeonPartId } from "./neon-layout";
+
+const paths: Record<NeonPartId, string> = {
+  stem: STEM,
+  stroke: STROKE,
+  ball: BALL,
+  sub: SUBTITLE,
+  lineL: LINE_LEFT,
+  lineR: LINE_RIGHT,
+  l0: LETTERS[0],
+  l1: LETTERS[1],
+  l2: LETTERS[2],
+  l3: LETTERS[3],
+  l4: LETTERS[4],
+  l5: LETTERS[5],
+};
+const variants = ["desktop", "mobile"] as const;
+---
+
+<!-- Niezależne ścieżki: światło na szyldzie zostaje po usunięciu warstwy intro. -->
+<span class="sign-light" aria-hidden="true">
+  {
+    variants.map((variant) => (
+      <svg class={`sign-art sign-art--${variant}`} viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+        {Object.entries(SIGN_LAYOUTS[variant].parts).map(([key, [x, y, w, h]]) => {
+          const id = key as NeonPartId;
+          const warm = ["stroke", "ball", "sub", "lineL", "lineR"].includes(id);
+          return (
+            <svg x={x} y={y} width={w} height={h} viewBox={VIEW_BOXES[id]} preserveAspectRatio="none" overflow="visible">
+              <path d={paths[id]} fill={warm ? "#cbb9a4" : "#e4ddd3"} fill-rule="evenodd" />
+            </svg>
+          );
+        })}
+      </svg>
+    ))
+  }
+</span>
+
+<style>
+  .sign-light {
+    --sign-opacity: 0.42;
+    position: absolute;
+    inset: 0;
+    opacity: var(--sign-opacity);
+    mix-blend-mode: screen;
+    animation: hero-sign-on 1.4s ease-in-out 0.85s both;
+  }
+
+  .sign-light::before {
+    content: "";
+    position: absolute;
+    inset: -30% -15%;
+    background: radial-gradient(closest-side, rgba(232, 200, 162, 0.08), rgba(232, 200, 162, 0));
+  }
+
+  .sign-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    /* Miękkie krawędzie pasują do głębi ostrości zdjęcia, bez ostrego logo na rozmytym tle. */
+    filter: blur(0.4px) drop-shadow(0 0 1.2px rgba(242, 215, 182, 0.45))
+      drop-shadow(0 0 4px rgba(228, 191, 148, 0.18));
+  }
+
+  .sign-art--mobile {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .sign-light {
+      --sign-opacity: 0.55;
+    }
+
+    .sign-art--desktop {
+      display: none;
+    }
+
+    .sign-art--mobile {
+      display: block;
+    }
+  }
+
+  @keyframes hero-sign-on {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: var(--sign-opacity);
+    }
+  }
+</style>

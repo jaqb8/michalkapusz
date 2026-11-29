@@ -1,0 +1,24 @@
+---
+/** Ramka „Do uzupełnienia” w miejscu brakującej treści: widoczna tylko w dev, na produkcji nic nie renderuje. */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+{import.meta.env.DEV && <span class="todo">Do uzupełnienia: {label}</span>}
+
+<style>
+  .todo {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px dashed #c4281c;
+    border-radius: 6px;
+    background: rgba(196, 40, 28, 0.06);
+    color: #c4281c;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+</style>

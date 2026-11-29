@@ -1,0 +1,42 @@
+---
+import FacilityCard from "./FacilityCard.astro";
+---
+
+<!-- Kontakt: gdzie trenujemy (telefon, e-mail i social media są w stopce). -->
+<section id="kontakt" class="k-dark ct">
+  <div class="ct-glow" aria-hidden="true"></div>
+  <div class="k-grain-wrap" aria-hidden="true"><div class="k-grain"></div></div>
+  <div class="ct-in">
+    <FacilityCard />
+  </div>
+</section>
+
+<style>
+  .ct {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ct-glow {
+    position: absolute;
+    left: 50%;
+    bottom: -380px;
+    width: 1200px;
+    height: 760px;
+    translate: -50% 0;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--k-accent) 30%, transparent), transparent);
+  }
+
+  .ct-in {
+    position: relative;
+    max-width: var(--k-container);
+    margin: 0 auto;
+    padding: 128px var(--k-gutter) 136px;
+  }
+
+  @media (max-width: 720px) {
+    .ct-in {
+      padding: 88px var(--k-gutter) 80px;
+    }
+  }
+</style>
