@@ -126,7 +126,7 @@ export default function Configurator({ phone }: Props) {
               >
                 <span className="cfg-tile-name">Pakiet 10 treningów</span>
                 <span className="cfg-tile-sub">
-                  {packAllowed ? `oszczędzasz ${getFormat(format).pack?.saving} zł` : "dostępny dla Duo i 1:1"}
+                  {packAllowed ? `oszczędzasz ${getFormat(format).pack?.saving} zł` : "dla treningu 1:1 i dwuosobowego"}
                 </span>
               </button>
             </div>

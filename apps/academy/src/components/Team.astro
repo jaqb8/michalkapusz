@@ -1,8 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import { coaches, type Coach } from "../data/team";
-import { method } from "../data/info";
-import Todo from "./Todo.astro";
 
 const orderedCoaches = [...coaches].sort((a, b) => Number(Boolean(b.headCoach)) - Number(Boolean(a.headCoach)));
 const total = String(orderedCoaches.length).padStart(2, "0");
@@ -16,8 +14,6 @@ const factRows = (coach: Coach): [string, string][] => {
   ];
   return rows.filter((row): row is [string, string] => row[1] !== null);
 };
-// Na produkcji tylko uzupełnione punkty; w dev także puste, z ramką „Do uzupełnienia”.
-const methodItems = method.filter((item) => import.meta.env.DEV || (item.title && item.text));
 ---
 
 <section id="zespol" class="k-light" data-team>
@@ -31,18 +27,6 @@ const methodItems = method.filter((item) => import.meta.env.DEV || (item.title &
         Każdy trener akademii pracuje według tej samej metodyki — niezależnie od kortu i godziny.
       </p>
     </div>
-    {
-      methodItems.length > 0 && (
-        <ol class="team-method rv kids">
-          {methodItems.map((item) => (
-            <li>
-              {item.title ? <p class="team-method-h">{item.title}</p> : <Todo label="nazwa zasady pracy" />}
-              {item.text ? <p class="team-method-p">{item.text}</p> : <Todo label="jedno zdanie, co to znaczy dla zawodnika" />}
-            </li>
-          ))}
-        </ol>
-      )
-    }
     <!-- Na telefonie karuzela: jeden trener na ekranie, licznik i strzałki nad kartami. -->
     <div class="team-nav">
       <div class="team-steps">
@@ -182,51 +166,6 @@ const methodItems = method.filter((item) => import.meta.env.DEV || (item.title &
 
   .team-lead {
     max-width: 400px;
-  }
-
-  .team-method {
-    margin: 56px 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-    gap: 28px;
-  }
-
-  .team-method li {
-    position: relative;
-    display: grid;
-    align-content: start;
-    gap: 8px;
-    padding-top: 20px;
-    border-top: 1px solid var(--k-gray-300);
-  }
-
-  /* Znak „T” na początku kreski, jak w statystykach. */
-  .team-method li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: -9px;
-    width: 2px;
-    height: 10px;
-    background: var(--k-tee);
-  }
-
-  .team-method p {
-    margin: 0;
-  }
-
-  .team-method-h {
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
-
-  .team-method-p {
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--k-gray-600);
   }
 
   .team-grid {

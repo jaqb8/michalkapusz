@@ -30,7 +30,7 @@ export const bookingRequestSchema = z
   })
   .refine((data) => data.billing === "single" || canBuyPack(data.format), {
     path: ["billing"],
-    message: "Pakiet 10 treningów jest dostępny tylko dla Duo i treningu indywidualnego.",
+    message: "Pakiet 10 treningów jest dostępny tylko dla treningu dwuosobowego i indywidualnego.",
   });
 
 export type BookingRequestInput = z.input<typeof bookingRequestSchema>;

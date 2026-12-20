@@ -10,14 +10,6 @@ import hallCourt from "../assets/facility/hall-court.jpg";
  * a w trybie dev widać w jego miejscu ramkę „Do uzupełnienia”.
  */
 
-/** Jak pracujemy: 3–4 konkretne punkty pod nagłówkiem sekcji Zespół. */
-export const method: { title: string | null; text: string | null }[] = [
-  // TODO: np. { title: "Plan rozwoju", text: "Każdy zawodnik ma plan na sezon, wspólny dla wszystkich trenerów." }
-  { title: null, text: null },
-  { title: null, text: null },
-  { title: null, text: null },
-];
-
 /** Gdzie trenujemy: karta obiektu w sekcji Kontakt. */
 export const facility: {
   name: string;
@@ -56,7 +48,7 @@ export const faq: { q: string; a: string | null }[] = [
   { q: "Co, jeśli nie mogę przyjść na trening?", a: null },
   {
     q: "Czy honorujecie kartę Multisport?",
-    a: `Tak. Z kartą Multisport trening jest tańszy o ${MULTISPORT_DISCOUNT} zł — zaznacz ją w formularzu zgłoszenia.`,
+    a: `Tak. Z kartą Multisport masz ${MULTISPORT_DISCOUNT} zł rabatu* — zaznacz ją w formularzu zgłoszenia. *Rabat dotyczy wynajęcia kortu.`,
   },
   {
     q: "Jak płacić za treningi?",
@@ -65,6 +57,6 @@ export const faq: { q: string; a: string | null }[] = [
   },
   {
     q: `Czy są pakiety ${PACK_SIZE} treningów?`,
-    a: `Tak, dla treningów indywidualnych i Duo. Pakiet obniża cenę jednego treningu — szczegóły w pełnym cenniku.`,
+    a: `Tak, dla treningów indywidualnych i dwuosobowych. Pakiet obniża cenę jednego treningu — szczegóły w pełnym cenniku.`,
   },
 ];

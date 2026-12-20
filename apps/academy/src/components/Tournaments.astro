@@ -1,40 +1,63 @@
 ---
 import { Image } from "astro:assets";
-import wide from "../assets/tournaments/kapusz-cup-wide.jpg";
-import tourTrophy from "../assets/tournaments/tour-trophy.jpg";
-import tourMatch from "../assets/tournaments/tour-match.jpg";
+import cupWide from "../assets/tournaments/kapusz-cup-wide.jpg";
+import cupPlayer from "../assets/tournaments/cup-player.jpg";
+import cupBench from "../assets/tournaments/cup-bench.jpg";
 import cupTrophies from "../assets/tournaments/cup-trophies.jpg";
+import tourWide from "../assets/tournaments/tour-wide.webp";
+import tourTrophy from "../assets/tournaments/tour-trophy.jpg";
+import tourFinal from "../assets/tournaments/tour-final.webp";
+import tourMatch from "../assets/tournaments/tour-match.jpg";
 
+/**
+ * Jedna galeria z obu turniejów; zdjęcia pochodzą z relacji na blogu.
+ * Kolejność ma znaczenie: na desktopie (5 kolumn) każdy rząd to jedno szerokie + trzy pionowe,
+ * na telefonie (2 kolumny) szerokie zajmują cały rząd, a pionowe idą parami.
+ */
 const photos = [
+  { src: cupWide, alt: "Uczestnicy turnieju Kapusz Tennis Cup we Wrocławiu", wide: true },
+  { src: cupPlayer, alt: "Zawodniczka z rakietą na korcie podczas Kapusz Tennis Cup" },
+  { src: cupBench, alt: "Zawodnicy odpoczywają między meczami Kapusz Tennis Cup" },
+  { src: cupTrophies, alt: "Statuetki za zwycięstwo w Kapusz Tennis Cup" },
   { src: tourTrophy, alt: "Puchar za pierwsze miejsce w Kapusz Tennis Tour" },
+  { src: tourWide, alt: "Najlepsza trójka Kapusz Tennis Tour z dyplomami i pucharami", wide: true },
+  { src: tourFinal, alt: "Zawodnicy Kapusz Tennis Tour z dyplomem po meczu" },
   { src: tourMatch, alt: "Zawodnik przed serwisem podczas Kapusz Tennis Tour" },
-  { src: cupTrophies, alt: "Statuetki za zwycięstwo w Kapusz Cup" },
 ];
+
+const reports = {
+  cup: "/blog/pierwsza-edycja-kapusz-tennis-cup-podsumowanie-turnieju-we-wroclawiu/",
+  tour: "/blog/kapusz-tennis-tour-meska-edycja-na-pozegnanie-lata/",
+};
 ---
 
 <section id="turnieje" class="k-dark k-spot">
   <div class="tr-head rv">
     <p class="k-eyebrow k-tee fade">Turnieje akademii</p>
-    <h2 class="k-h2"><span class="ln"><span>Kapusz Cup i&nbsp;Kapusz Tennis Tour</span></span></h2>
+    <h2 class="k-h2"><span class="ln"><span>Kapusz Tennis Cup i&nbsp;Kapusz Tennis Tour</span></span></h2>
     <p class="k-lead fade tr-lead">Własne turnieje akademii — tu trening zamienia się w wynik.</p>
   </div>
-  <div class="tr-wide-wrap rv">
-    <div class="wide tr-wide">
-      <Image src={wide} alt="Uczestnicy turnieju Kapusz Cup we Wrocławiu" widths={[800, 1400]} sizes="(min-width: 1440px) 1396px, 100vw" />
-      <div class="tr-wide-cap"><span>Kapusz Cup</span><span>Wrocław</span></div>
-    </div>
-  </div>
-  <div class="tr-row rv kids">
+
+  <div class="tr-grid rv kids">
     {
-      photos.map((photo) => (
-        <figure>
+      photos.map((photo, i) => (
+        <figure class:list={["tr-item", { "tr-item--wide": photo.wide }]} style={`--d: ${i * 70}ms`}>
           <div class="zoom clip tr-photo">
-            <Image src={photo.src} alt={photo.alt} widths={[400, 800]} sizes="(min-width: 1000px) 380px, 90vw" />
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              widths={photo.wide ? [600, 1100] : [400, 700]}
+              sizes={photo.wide ? "(min-width: 1440px) 550px, (min-width: 721px) 38vw, 100vw" : "(min-width: 1440px) 270px, (min-width: 721px) 19vw, 50vw"}
+            />
           </div>
         </figure>
       ))
     }
   </div>
+
+  <p class="tr-reports rv">
+    Sprawdź relacje z turniejów <a href={reports.cup}>Kapusz Tennis&nbsp;Cup</a> i&nbsp;<a href={reports.tour}>Kapusz Tennis&nbsp;Tour</a>
+  </p>
 </section>
 
 <style>
@@ -52,59 +75,35 @@ const photos = [
     line-height: 1.4;
   }
 
-  .tr-wide-wrap {
-    padding: 0 var(--k-gutter);
-  }
-
-  .tr-wide {
-    position: relative;
-    height: clamp(380px, 47vw, 680px);
-    border-radius: var(--k-radius-lg);
-    overflow: hidden;
-    background: #111;
-  }
-
-  .tr-wide img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 40%;
-  }
-
-  .tr-wide-cap {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 120px 32px 28px;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.7));
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: var(--k-tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--k-gray-300);
-  }
-
-  .tr-row {
+  .tr-grid {
     max-width: var(--k-container);
     margin: 0 auto;
-    padding: 22px var(--k-gutter) 170px;
+    padding: 0 var(--k-gutter);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: clamp(280px, 26vw, 380px);
+    gap: 14px;
   }
 
-  .tr-row figure {
+  .tr-item {
+    position: relative;
     margin: 0;
+    min-width: 0;
+  }
+
+  .tr-item--wide {
+    grid-column: span 2;
+  }
+
+  /* Kolejne zdjęcia wjeżdżają po sobie (wspólne opóźnienia z base.css kończą się na 7. elemencie). */
+  .tr-grid.rv > .tr-item,
+  .tr-item .clip,
+  .tr-item .clip img {
+    transition-delay: var(--d);
   }
 
   .tr-photo {
-    aspect-ratio: 4 / 5;
+    height: 100%;
     border-radius: var(--k-radius-md);
     overflow: hidden;
     background: #111;
@@ -116,6 +115,30 @@ const photos = [
     object-fit: cover;
   }
 
+  .tr-reports {
+    max-width: var(--k-container);
+    margin: 0 auto;
+    padding: 40px var(--k-gutter) 170px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--k-gray-300);
+  }
+
+  .tr-reports a {
+    font-weight: 600;
+    color: var(--k-snow);
+    text-decoration: underline;
+    text-decoration-color: var(--k-tee);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.25s;
+  }
+
+  .tr-reports a:hover {
+    text-decoration-color: var(--k-snow);
+  }
+
   @media (max-width: 720px) {
     .tr-head {
       padding: 104px var(--k-gutter) 44px;
@@ -125,35 +148,25 @@ const photos = [
       font-size: 19px;
     }
 
-    .tr-wide {
+    .tr-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      gap: 10px;
+    }
+
+    .tr-photo {
       height: auto;
+      aspect-ratio: 3 / 4;
+    }
+
+    .tr-item--wide .tr-photo {
       aspect-ratio: 4 / 3;
-      border-radius: var(--k-radius-md);
     }
 
-    .tr-wide-cap {
-      padding: 72px 20px 18px;
-    }
-
-    /* Zdjęcia w poziomym pasku zamiast trzech pełnych kadrów jeden pod drugim. */
-    .tr-row {
-      padding: 16px var(--k-gutter) 96px;
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--k-gutter);
-      scrollbar-width: none;
-    }
-
-    .tr-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tr-row figure {
-      flex: 0 0 72%;
-      scroll-snap-align: start;
+    .tr-reports {
+      padding: 32px var(--k-gutter) 96px;
+      font-size: 16px;
+      line-height: 1.8;
     }
   }
 </style>
