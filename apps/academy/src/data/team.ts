@@ -3,6 +3,11 @@ import alex from "@kapusz/brand/assets/kta/KTA-2-2.jpg";
 import michal from "@kapusz/brand/assets/kta/KTA-3.jpg";
 import filip from "@kapusz/brand/assets/kta/KTA-2.jpg";
 import kacper from "@kapusz/brand/assets/kta/KTA-4.jpg";
+import { coachingYears, yearsWord } from "@kapusz/brand/contact";
+
+// Lata doświadczenia Michała liczone od 2016, tak samo jak na kapusz-tennis.pl.
+const michalYears = coachingYears();
+const michalYearsLabel = `${michalYears}+ ${yearsWord(michalYears)}`;
 
 export interface Coach {
   name: string;
@@ -49,17 +54,17 @@ export const coaches: [Coach, Coach, Coach, Coach] = [
     name: "Michał Kapusz",
     nameAcc: "Michała",
     role: "Head coach",
-    focus: "Założyciel akademii. Uczy na korcie od ponad 10 lat.",
+    focus: `Założyciel akademii. Uczy na korcie od ponad ${michalYears} lat.`,
     bio: [
-      "Michał Kapusz, założyciel i licencjonowany trener Kapusz Tennis Academy. Na korcie uczy od ponad 10 lat i to od niego zaczęła się cała akademia.",
+      `Michał Kapusz, założyciel i licencjonowany trener Kapusz Tennis Academy. Na korcie uczy od ponad ${michalYears} lat i to od niego zaczęła się cała akademia.`,
       "Sport ma we krwi od dziecka. Zanim wziął do ręki rakietę, przez lata trenował piłkę nożną. Prowadzi treningi dorosłych i dzieci, indywidualne i grupowe.",
       "Dziś tworzy zespół trenerów, który dzieli jego podejście do tenisa.",
     ],
     photo: michal,
     photoAlt: "Michał Kapusz, head coach Kapusz Tennis Academy",
     headCoach: true,
-    facts: { licence: "PZT · ITF", experience: "10+ lat", teaches: "Dorośli i dzieci" },
-    tags: ["PZT · ITF", "10+ lat na korcie", "Założyciel akademii"],
+    facts: { licence: "PZT · ITF", experience: michalYearsLabel, teaches: "Dorośli i dzieci" },
+    tags: ["PZT · ITF", `${michalYearsLabel} na korcie`, "Założyciel akademii"],
   },
   {
     name: "Filip Hrycyszyn",

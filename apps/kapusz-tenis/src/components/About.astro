@@ -1,11 +1,13 @@
 ---
 import { Image } from "astro:assets";
 import photo from "@kapusz/brand/assets/kta/KTA-7.jpg";
-import { addressLine } from "@kapusz/brand/contact";
+import { addressLine, coachingYears, yearsWord } from "@kapusz/brand/contact";
+
+const years = coachingYears();
 
 const facts: [string, string][] = [
   ["Licencja", "PZT · ITF"],
-  ["Doświadczenie", "8+ lat · 5000+ treningów"],
+  ["Doświadczenie", `${years}+ ${yearsWord(years)} · 5000+ treningów`],
   ["Korty", addressLine],
   ["Akademia", "Head coach Kapusz Tennis Academy"],
 ];

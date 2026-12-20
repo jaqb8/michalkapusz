@@ -10,6 +10,7 @@ import Statement from "@kapusz/ui/Statement.astro";
 import Stats from "@kapusz/ui/Stats.astro";
 import Testimonials from "@kapusz/ui/Testimonials.astro";
 import { getPosts } from "../lib/posts";
+import { coachingYears } from "@kapusz/brand/contact";
 
 const latest = (await getPosts()).slice(0, 3);
 ---
@@ -25,7 +26,7 @@ const latest = (await getPosts()).slice(0, 3);
   />
   <Stats
     items={[
-      { value: 8, suffix: "+", label: ["Lat", "doświadczenia"] },
+      { value: coachingYears(), suffix: "+", label: ["Lat", "doświadczenia"] },
       { value: 5000, suffix: "+", label: ["Przeprowadzonych", "treningów"] },
       { value: 2, licences: true, label: ["Licencje trenerskie", "PZT i ITF"] },
       { value: 2, label: ["Własne cykle turniejowe", "Kapusz Tennis Cup · Kapusz Tennis Tour"] },
