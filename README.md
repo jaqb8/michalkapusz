@@ -49,7 +49,7 @@ Zmienne środowiskowe (Netlify → Site configuration → Environment variables;
 | Zmienna | Opis |
 | --- | --- |
 | `RESEND_API_KEY` | klucz API Resend. Lokalnie bez klucza maile są tylko wypisywane w konsoli |
-| `BOOKING_FROM` | nadawca w domenie zweryfikowanej w Resend |
+| `BOOKING_FROM` | nadawca w domenie zweryfikowanej w Resend (domyślnie `Kapusz Tennis Academy <zapisy@kapusz-tennis.pl>`) |
 | `BOOKING_TO` | skrzynka trenera (domyślnie kapusztenis@gmail.com) |
 | `SITE_URL` | publiczny adres akademii |
 

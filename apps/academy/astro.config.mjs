@@ -25,7 +25,7 @@ export default defineConfig({
       BOOKING_FROM: envField.string({
         context: "server",
         access: "secret",
-        default: "Kapusz Tennis Academy <onboarding@resend.dev>",
+        default: "Kapusz Tennis Academy <zapisy@kapusz-tennis.pl>",
       }),
       BOOKING_TO: envField.string({ context: "server", access: "secret", default: "kapusztenis@gmail.com" }),
     },
