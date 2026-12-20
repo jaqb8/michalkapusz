@@ -36,6 +36,14 @@ export const academySocial = {
   messenger: "https://m.me/61595180513098",
 } as const;
 
+/** Dane działalności (CEIDG): polityka prywatności i dokumenty. */
+export const business = {
+  owner: "Michał Kapusz",
+  name: "Michał Kapusz Tennis",
+  nip: "6121849737",
+  regon: "540663113",
+} as const;
+
 export const addressLine = `${contact.address.street}, ${contact.address.postalCode} ${contact.address.city}`;
 
 export const sites = {
