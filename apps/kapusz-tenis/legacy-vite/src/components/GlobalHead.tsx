@@ -2,6 +2,7 @@ import { Helmet } from "../lib/helmet";
 
 const SITE_PREVIEW_IMAGE = "https://kapusz-tennis.pl/og-logo-v2.jpg";
 
+// Zmiana tego skryptu wymaga nowego hasha sha256 w script-src (public/_headers).
 const gtmScript = `window.addEventListener("DOMContentLoaded", function () {
   setTimeout(function () {
     var gtmScript = document.createElement("script");
