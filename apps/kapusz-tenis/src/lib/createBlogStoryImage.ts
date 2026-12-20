@@ -76,16 +76,15 @@ export async function createBlogStoryBlob(post: StoryPost) {
   if (!ctx) throw new Error("Canvas is not supported");
 
   const black = token("--k-black", "#000000");
-  const snow = token("--k-snow", "#f5f5f7");
-  const gray = token("--k-gray-400", "#a1a1a6");
+  const snow = token("--k-snow", "#f4f1ec");
+  const gray = token("--k-gray-400", "#a6a09a");
   const accent = token("--k-accent", "#a79383");
   const sans = token("--k-font-sans", "sans-serif");
-  const mono = token("--k-font-mono", "monospace");
 
   await Promise.all([
     document.fonts.load(`600 80px ${sans}`),
     document.fonts.load(`400 40px ${sans}`),
-    document.fonts.load(`400 26px ${mono}`),
+    document.fonts.load(`600 26px ${sans}`),
   ]).catch(() => undefined);
 
   ctx.fillStyle = black;
@@ -125,8 +124,10 @@ export async function createBlogStoryBlob(post: StoryPost) {
 
   // Treść.
   ctx.fillStyle = accent;
-  ctx.font = `400 26px ${mono}`;
+  ctx.font = `600 26px ${sans}`;
+  ctx.letterSpacing = "5px";
   ctx.fillText("BLOG · KAPUSZ-TENIS.PL", 80, 1000);
+  ctx.letterSpacing = "0px";
 
   let size = 88;
   let lines: string[] = [];

@@ -51,3 +51,18 @@ export const sites = {
   // Domena akademii (na Netlify można ją nadpisać zmienną SITE_URL w apps/academy).
   academy: "https://akademia.kapusz-tennis.pl",
 } as const;
+
+/** Rok, od którego Michał prowadzi treningi; z niego liczone są lata doświadczenia. */
+export const coachingSince = 2016;
+
+/** Pełne lata doświadczenia Michała w danym roku (2026 → 10, 2027 → 11). Liczone przy buildzie strony. */
+export function coachingYears(year = new Date().getFullYear()): number {
+  return year - coachingSince;
+}
+
+/** „lata” po 2–4 (poza 12–14), w pozostałych przypadkach „lat”: 10+ lat, 22+ lata. */
+export function yearsWord(n: number): "lat" | "lata" {
+  const last = n % 10;
+  const lastTwo = n % 100;
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? "lata" : "lat";
+}

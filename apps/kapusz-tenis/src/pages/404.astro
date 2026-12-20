@@ -13,7 +13,7 @@ import Base from "../layouts/Base.astro";
     <p class="k-lead">Wygląda na to, że ten adres nie istnieje. Wróć na stronę główną lub przejdź do bloga.</p>
     <div class="k-actions nf-actions">
       <a class="k-pill" href="/">Strona główna</a>
-      <a class="k-link" href="/blog/">Blog <span class="k-chev">›</span></a>
+      <a class="k-link" href="/blog/">Blog <span class="k-chev" aria-hidden="true">→</span></a>
     </div>
   </section>
 </Base>
@@ -36,5 +36,11 @@ import Base from "../layouts/Base.astro";
   .nf-actions {
     margin-top: 32px;
     justify-content: center;
+  }
+
+  @media (max-width: 720px) {
+    .nf {
+      padding: 88px var(--k-gutter);
+    }
   }
 </style>

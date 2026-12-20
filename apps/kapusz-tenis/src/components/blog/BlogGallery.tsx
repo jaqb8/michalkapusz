@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
 import "./islands.css";
@@ -95,6 +95,9 @@ export default function BlogGallery({ images }: BlogGalleryProps) {
             aria-current={selectedIndex === index ? "true" : undefined}
           />
         ))}
+      </div>
+      <div className="gal-progress" aria-hidden="true">
+        <span style={{ "--p": (selectedIndex + 1) / images.length } as CSSProperties} />
       </div>
     </section>
   );

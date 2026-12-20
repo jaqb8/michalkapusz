@@ -1,5 +1,5 @@
 ---
-import logoMark from "@kapusz/brand/assets/logo-mark.webp";
+import logoMark from "../assets/logo-badge.webp";
 import { addressLine, contact, social } from "@kapusz/brand/contact";
 
 const channels = [
@@ -16,8 +16,8 @@ const channels = [
   <div class="ct-in">
     <div class="ct-head rv kids">
       <img src={logoMark.src} width={logoMark.width} height={logoMark.height} alt="" class="ct-mark" />
-      <h2 class="k-h2 k-h2--xl ct-h">Pierwszy trening.<br /><span class="k-muted">Zaczyna się tutaj.</span></h2>
-      <p class="k-lead ct-lead">Wybierz preferowany sposób kontaktu i umów się na pierwszy trening.</p>
+      <h2 class="k-h2 k-h2--xl ct-h">Umów się na trening</h2>
+      <p class="k-lead ct-lead">Wybierz preferowany sposób kontaktu — odpowiemy na pytania i dobierzemy termin.</p>
     </div>
     <ul class="ct-list rv kids">
       {
@@ -26,9 +26,7 @@ const channels = [
             <a href={ch.href} class="ct-item" {...(ch.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
               <span class="k-eyebrow">{ch.label}</span>
               <span class="ct-value">{ch.value}</span>
-              <span class="ct-arrow" aria-hidden="true">
-                ›
-              </span>
+              <span class="ct-arrow" aria-hidden="true">→</span>
             </a>
           </li>
         ))
@@ -143,5 +141,11 @@ const channels = [
   .ct-addr {
     margin-top: 40px;
     text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    .ct-in {
+      padding: 104px var(--k-gutter) 96px;
+    }
   }
 </style>

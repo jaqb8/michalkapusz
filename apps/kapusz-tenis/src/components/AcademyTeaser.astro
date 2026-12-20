@@ -10,15 +10,15 @@ import { sites } from "@kapusz/brand/contact";
       <div class="at-glow" aria-hidden="true"></div>
       <img src={logoAcademy.src} width={logoAcademy.width} height={logoAcademy.height} alt="Kapusz Tennis Academy" class="at-logo" loading="lazy" />
       <div class="at-copy">
-        <p class="k-eyebrow k-eyebrow--accent">Kapusz Tennis Academy</p>
-        <h2 class="k-h2 at-h">Jeden zespół.<br /><span class="k-muted">Jedna metoda.</span></h2>
+        <p class="k-eyebrow k-tee">Akademia</p>
+        <h2 class="k-h2 at-h">Kapusz Tennis Academy — zespół trenerów</h2>
         <p class="k-lead">
           Zespół licencjonowanych trenerów pracujących według mojej metodyki. Treningi dla dzieci, juniorów i dorosłych
-          oraz turnieje Kapusz Cup i Kapusz Tennis Tour.
+          oraz turnieje Kapusz Tennis Cup i Kapusz Tennis Tour.
         </p>
         <div class="k-actions at-actions">
           <a class="k-pill" href={sites.academy}>Poznaj akademię</a>
-          <a class="k-link" href={`${sites.academy}/#cennik`}>Skonfiguruj trening <span class="k-chev">›</span></a>
+          <a class="k-link" href={`${sites.academy}/#cennik`}>Skonfiguruj trening <span class="k-chev" aria-hidden="true">→</span></a>
         </div>
       </div>
     </div>
@@ -82,6 +82,16 @@ import { sites } from "@kapusz/brand/contact";
     .at-logo {
       max-width: 220px;
       margin: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .at-wrap {
+      padding-block: 72px;
+    }
+
+    .at {
+      padding: 32px 24px;
     }
   }
 </style>

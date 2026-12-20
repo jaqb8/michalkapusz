@@ -11,10 +11,10 @@ const posts = await getPosts();
   description="Blog o tenisie - porady, wskazówki i ciekawostki dla graczy na każdym poziomie zaawansowania. Dowiedz się więcej o technice, taktyce i sprzęcie tenisowym."
   crumbs={[{ name: "Blog", path: "/blog/" }]}
 >
-  <section class="k-dark">
+  <section class="k-dark k-spot">
     <div class="k-container bl-hero">
-      <p class="k-eyebrow k-eyebrow--accent">Blog</p>
-      <h1 class="k-h1 bl-h1">Blog tenisowy.</h1>
+      <p class="k-eyebrow k-tee">Blog</p>
+      <h1 class="k-h1 bl-h1">Blog tenisowy</h1>
       <p class="k-lead">Porady, wskazówki i ciekawostki dla graczy na każdym poziomie zaawansowania.</p>
     </div>
   </section>
@@ -50,12 +50,22 @@ const posts = await getPosts();
 
   .bl-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 20px;
   }
 
   .bl-empty {
     text-align: center;
     color: var(--k-gray-600);
+  }
+
+  @media (max-width: 720px) {
+    .bl-hero {
+      padding-block: 88px 64px;
+    }
+
+    .bl-body {
+      padding-block: 48px 96px;
+    }
   }
 </style>

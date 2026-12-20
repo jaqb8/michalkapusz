@@ -1,11 +1,13 @@
 ---
 import { Image } from "astro:assets";
-import photo from "../assets/coach-court.webp";
-import { addressLine } from "@kapusz/brand/contact";
+import photo from "@kapusz/brand/assets/kta/KTA-7.jpg";
+import { addressLine, coachingYears, yearsWord } from "@kapusz/brand/contact";
+
+const years = coachingYears();
 
 const facts: [string, string][] = [
   ["Licencja", "PZT · ITF"],
-  ["Doświadczenie", "8+ lat · 5000+ treningów"],
+  ["Doświadczenie", `${years}+ ${yearsWord(years)} · 5000+ treningów`],
   ["Korty", addressLine],
   ["Akademia", "Head coach Kapusz Tennis Academy"],
 ];
@@ -15,12 +17,12 @@ const facts: [string, string][] = [
   <div class="k-container k-section ab">
     <div class="ab-photo-wrap rv kids">
       <div class="clip zoom ab-photo">
-        <Image src={photo} alt="Trener Michał Kapusz podczas treningu" widths={[480, 800, 1170]} sizes="(min-width: 960px) 520px, 92vw" />
+        <Image src={photo} alt="Trener Michał Kapusz z rakietą na korcie" widths={[480, 800, 1200, 1600]} sizes="(min-width: 960px) 520px, 92vw" />
       </div>
     </div>
     <div class="ab-copy rv">
-      <p class="k-eyebrow fade">O mnie</p>
-      <h2 class="k-h2"><span class="ln"><span>Pasja do tenisa.</span></span><span class="ln"><span class="ab-muted">Od lat.</span></span></h2>
+      <p class="k-eyebrow k-tee fade">O mnie</p>
+      <h2 class="k-h2"><span class="ln"><span>Trener z&nbsp;licencją PZT i&nbsp;ITF</span></span></h2>
       <p class="k-lead fade">
         Jestem pasjonatem tenisa z wieloletnim doświadczeniem w nauczaniu tej wspaniałej dyscypliny. Specjalizuję się w
         treningu zarówno początkujących, jak i zaawansowanych graczy, dostosowując program szkolenia do indywidualnych
@@ -62,9 +64,6 @@ const facts: [string, string][] = [
     object-position: center 30%;
   }
 
-  .ab-muted {
-    color: var(--k-gray-500);
-  }
 
   .ab-dl {
     margin: 36px 0 0;

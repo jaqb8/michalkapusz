@@ -6,44 +6,53 @@ const offers = [
   {
     no: "01",
     title: "Trening indywidualny",
-    price: `${getFormat("individual").price} zł`,
+    price: getFormat("individual").price,
+    unit: "za trening",
     points: ["Spersonalizowany program", "Analiza techniki", "Elastyczne terminy"],
   },
   {
     no: "02",
     title: "Trening grupowy",
-    price: `od ${groupFrom} zł / os.`,
+    from: true,
+    price: groupFrom,
+    unit: "/ os.",
     points: ["Małe grupy (2–4 osoby)", "Dostosowany poziom", "Atrakcyjna cena"],
     featured: true,
   },
   {
     no: "03",
     title: "Dla dzieci",
-    price: `od ${groupFrom} zł / os.`,
+    from: true,
+    price: groupFrom,
+    unit: "/ os.",
     points: ["Nauka przez zabawę", "Rozwój koordynacji", "Bezpieczeństwo"],
   },
 ];
 ---
 
-<section class="k-dark">
+<section class="k-dark k-spot">
   <div class="k-container k-section">
     <div class="of-head rv">
       <div>
-        <p class="k-eyebrow k-eyebrow--accent fade">Oferta</p>
-        <h2 class="k-h2"><span class="ln"><span>Trening dopasowany</span></span><span class="ln"><span class="k-muted">do Twojego celu.</span></span></h2>
+        <p class="k-eyebrow k-tee fade">Oferta</p>
+        <h2 class="k-h2 of-h2"><span class="ln"><span>Treningi indywidualne, grupowe i&nbsp;dla dzieci</span></span></h2>
       </div>
-      <a class="k-link fade" href="/cennik/">Pełny cennik <span class="k-chev">›</span></a>
+      <a class="k-link fade" href="/cennik/">Pełny cennik <span class="k-chev" aria-hidden="true">→</span></a>
     </div>
     <div class="of-grid rv kids">
       {
         offers.map((offer) => (
           <article class:list={["of-card", { "of-card--featured": offer.featured }]}>
             <div class="of-top">
-              <span class="k-eyebrow">{offer.no}</span>
+              <span class="of-no">{offer.no}</span>
               {offer.featured && <span class="of-badge">Popularne</span>}
             </div>
             <h3 class="of-title">{offer.title}</h3>
-            <p class="of-price">{offer.price}</p>
+            <p class="of-price">
+              {offer.from && <span class="of-unit">od</span>}
+              <span class="k-numeral of-amount">{offer.price} zł</span>
+              <span class="of-unit">{offer.unit}</span>
+            </p>
             <ul class="of-list">
               {offer.points.map((point) => (
                 <li>{point}</li>
@@ -65,10 +74,14 @@ const offers = [
     gap: 24px;
   }
 
+  .of-h2 {
+    max-width: 820px;
+  }
+
   .of-grid {
     margin-top: 64px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 16px;
   }
 
@@ -100,6 +113,13 @@ const offers = [
     min-height: 28px;
   }
 
+  .of-no {
+    font-family: var(--k-font-display);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--k-accent);
+  }
+
   .of-badge {
     display: inline-flex;
     align-items: center;
@@ -120,11 +140,21 @@ const offers = [
   }
 
   .of-price {
-    margin: 8px 0 0;
-    font-family: var(--k-font-mono);
-    font-size: 13px;
-    letter-spacing: 0.04em;
-    color: var(--k-accent);
+    margin: 10px 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .of-amount {
+    font-size: 46px;
+    line-height: 1;
+    color: var(--k-snow);
+  }
+
+  .of-unit {
+    font-size: 14px;
+    color: var(--k-gray-400);
   }
 
   .of-list {
@@ -135,9 +165,21 @@ const offers = [
   }
 
   .of-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     padding: 13px 0;
     border-bottom: 1px solid var(--k-line-dark);
     font-size: 15px;
     color: var(--k-gray-400);
+  }
+
+  .of-list li::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--k-accent);
   }
 </style>

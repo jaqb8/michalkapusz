@@ -1,13 +1,15 @@
 ---
-/** Nawigacja i stopka kapusz-tenis.pl owinięte wokół treści strony. */
+/** Nawigacja i stopka kapusz-tennis.pl owinięte wokół treści strony. */
 import SiteNav from "@kapusz/ui/SiteNav.astro";
 import SiteFooter from "@kapusz/ui/SiteFooter.astro";
-import logoMark from "@kapusz/brand/assets/logo-mark.webp";
+import logoMark from "../assets/logo-badge.webp";
 import { addressLine, contact, sites, social } from "@kapusz/brand/contact";
 ---
 
 <SiteNav
   brand="Michał Kapusz"
+  logoMark={logoMark}
+  logoHeight={40}
   homeHref="/"
   currentPath={Astro.url.pathname}
   links={[
@@ -24,7 +26,6 @@ import { addressLine, contact, sites, social } from "@kapusz/brand/contact";
 </main>
 
 <SiteFooter
-  legal="© 2026 Michał Kapusz. Wszystkie prawa zastrzeżone."
   columns={[
     {
       title: "Nawigacja",
@@ -56,9 +57,6 @@ import { addressLine, contact, sites, social } from "@kapusz/brand/contact";
     <img src={logoMark.src} width={logoMark.width} height={logoMark.height} alt="" />
     <span>Michał Kapusz<small>Trener tenisa · Wrocław</small></span>
   </a>
-  <span slot="bottom">
-    powered by <a href="https://aniszewski.dev" target="_blank" rel="noopener noreferrer">Jakub Aniszewski IT Solutions</a>
-  </span>
 </SiteFooter>
 
 <style>
@@ -84,10 +82,9 @@ import { addressLine, contact, sites, social } from "@kapusz/brand/contact";
   }
 
   .ft-brand small {
-    font-family: var(--k-font-mono);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: var(--k-tracking-eyebrow);
     text-transform: uppercase;
     color: var(--k-gray-500);
   }

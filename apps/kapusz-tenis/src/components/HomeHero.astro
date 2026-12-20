@@ -3,14 +3,14 @@ import { Image } from "astro:assets";
 import pzt from "@kapusz/brand/assets/pzt.png";
 import itf from "@kapusz/brand/assets/itf.jpg";
 import stadium from "../assets/stadium.jpg";
-import portrait from "../assets/michal-kapusz.jpg";
+// To samo zdjęcie Michała co w akademii (zespół trenerów).
+import portrait from "@kapusz/brand/assets/kta/KTA-3.jpg";
 ---
 
 <section class="hh">
   <div class="hh-bg" aria-hidden="true">
     <Image src={stadium} alt="" widths={[1440, 2560]} sizes="100vw" loading="eager" class="hh-plate" />
     <div class="hh-vig"></div>
-    <div class="k-grain-wrap"><div class="k-grain k-grain--lg"></div></div>
   </div>
 
   <div class="hh-in">
@@ -26,7 +26,7 @@ import portrait from "../assets/michal-kapusz.jpg";
       </p>
       <div class="k-actions hh-rise hh-actions" style="animation-delay: .72s">
         <a class="k-pill" href="#kontakt">Umów trening</a>
-        <a class="k-link" href="/cennik/">Cennik <span class="k-chev">›</span></a>
+        <a class="k-link" href="/cennik/">Cennik <span class="k-chev" aria-hidden="true">→</span></a>
       </div>
       <div class="hh-lic hh-rise" style="animation-delay: .86s">
         <span class="hh-badge"><img src={pzt.src} width={pzt.width} height={pzt.height} alt="Polski Związek Tenisowy" /></span>
@@ -40,12 +40,11 @@ import portrait from "../assets/michal-kapusz.jpg";
         <Image
           src={portrait}
           alt="Trener tenisa Michał Kapusz"
-          widths={[400, 540]}
+          widths={[420, 840, 1260]}
           sizes="(min-width: 960px) 420px, 80vw"
           loading="eager"
           fetchpriority="high"
         />
-        <span class="hh-tag">Head coach · Kapusz Tennis Academy</span>
       </div>
     </div>
   </div>
@@ -164,22 +163,6 @@ import portrait from "../assets/michal-kapusz.jpg";
     object-fit: cover;
   }
 
-  .hh-tag {
-    position: absolute;
-    left: 16px;
-    bottom: 16px;
-    display: inline-flex;
-    align-items: center;
-    min-height: 30px;
-    padding: 0 12px;
-    border-radius: var(--k-radius-pill);
-    background: rgba(0, 0, 0, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font-size: 12px;
-    font-weight: 500;
-  }
 
   .hh-rise {
     animation: hh-rise 1s var(--k-ease-out) both;
@@ -189,12 +172,62 @@ import portrait from "../assets/michal-kapusz.jpg";
     .hh-in {
       grid-template-columns: 1fr;
       gap: 40px;
-      padding-top: calc(var(--k-nav-h) + 48px);
+      padding-top: calc(var(--k-nav-h) + 28px);
+    }
+
+    /* Na telefonie zdjęcie stoi między eyebrow a nagłówkiem: kolumna tekstu przestaje być
+       osobnym blokiem, a jej elementy i zdjęcie układają się w jednej siatce. */
+    .hh-in {
+      gap: 0;
+    }
+
+    .hh-copy {
+      display: contents;
+    }
+
+    /* Kolejność na telefonie: eyebrow, zdjęcie, nagłówek, przyciski, opis, licencje. Opis idzie
+       pod przyciski, żeby „Umów trening” i „Cennik” mieściły się na pierwszym ekranie. */
+    .hh-copy > :first-child {
+      order: 0;
+    }
+
+    .hh-photo-wrap {
+      order: 1;
+    }
+
+    .hh-h1 {
+      order: 2;
+    }
+
+    .hh-actions {
+      order: 3;
+      margin-top: 24px;
+    }
+
+    .hh-copy .k-lead {
+      order: 4;
+      margin-top: 28px;
+    }
+
+    .hh-lic {
+      order: 5;
     }
 
     .hh-photo-wrap {
       justify-self: start;
       max-width: 420px;
+      margin: 20px 0 6px;
+    }
+
+    /* Zdjęcie zajmuje to, co zostaje z ekranu po nawigacji, eyebrow, nagłówku i przyciskach
+       (ok. 360 px), więc przyciski zawsze są widoczne bez przewijania. */
+    .hh-photo {
+      aspect-ratio: auto;
+      height: clamp(200px, calc(100svh - 360px), 520px);
+    }
+
+    .hh-photo img {
+      object-position: center 18%;
     }
   }
 

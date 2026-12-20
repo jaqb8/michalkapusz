@@ -1,4 +1,6 @@
 ---
+import { contact } from "@kapusz/brand/contact";
+
 export interface FooterColumn {
   title: string;
   links: { href?: string; label: string; external?: boolean }[];
@@ -6,10 +8,11 @@ export interface FooterColumn {
 
 interface Props {
   columns: FooterColumn[];
-  legal: string;
 }
 
-const { columns, legal } = Astro.props;
+const { columns } = Astro.props;
+// Rok z builda; skrypt niżej podmienia go na bieżący w przeglądarce, gdyby strona nie była przebudowana po Nowym Roku.
+const year = new Date().getFullYear();
 ---
 
 <footer class="foot">
@@ -39,11 +42,18 @@ const { columns, legal } = Astro.props;
       </div>
     </div>
     <div class="foot-bottom">
-      <span>{legal}</span>
-      <slot name="bottom" />
+      <span>© <span data-foot-year>{year}</span> {contact.person}. Wszystkie prawa zastrzeżone.</span>
+      <span>
+        powered by <a href="https://aniszewski.dev" target="_blank" rel="noopener noreferrer">Jakub Aniszewski IT Solutions</a>
+      </span>
     </div>
   </div>
 </footer>
+
+<script>
+  const year = String(new Date().getFullYear());
+  for (const el of document.querySelectorAll("[data-foot-year]")) el.textContent = year;
+</script>
 
 <style>
   .foot {
