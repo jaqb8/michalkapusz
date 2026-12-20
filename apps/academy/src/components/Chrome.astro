@@ -29,7 +29,6 @@ const home = Astro.url.pathname === "/" ? "" : "/";
 </main>
 
 <SiteFooter
-  legal="© 2026 Kapusz Tennis Academy. Część marki Kapusz Tennis."
   columns={[
     {
       title: "Akademia",
@@ -69,5 +68,4 @@ const home = Astro.url.pathname === "/" ? "" : "/";
     style="height: 72px; width: auto"
     loading="lazy"
   />
-  <span slot="bottom">{contact.address.city}, Polska</span>
 </SiteFooter>
