@@ -175,9 +175,29 @@ import portrait from "@kapusz/brand/assets/kta/KTA-3.jpg";
       padding-top: calc(var(--k-nav-h) + 48px);
     }
 
+    /* Na telefonie zdjęcie stoi między eyebrow a nagłówkiem: kolumna tekstu przestaje być
+       osobnym blokiem, a jej elementy i zdjęcie układają się w jednej siatce. */
+    .hh-in {
+      gap: 0;
+    }
+
+    .hh-copy {
+      display: contents;
+    }
+
+    .hh-copy > * {
+      order: 2;
+    }
+
+    .hh-copy > :first-child {
+      order: 0;
+    }
+
     .hh-photo-wrap {
+      order: 1;
       justify-self: start;
       max-width: 420px;
+      margin: 24px 0 14px;
     }
   }
 
