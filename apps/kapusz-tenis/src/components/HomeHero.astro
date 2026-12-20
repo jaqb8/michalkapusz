@@ -185,8 +185,8 @@ import portrait from "@kapusz/brand/assets/kta/KTA-3.jpg";
       display: contents;
     }
 
-    /* Kolejność na telefonie: eyebrow, zdjęcie, nagłówek, przyciski, opis, licencje. Opis idzie
-       pod przyciski, żeby „Umów trening” i „Cennik” mieściły się na pierwszym ekranie. */
+    /* Kolejność na telefonie: eyebrow, zdjęcie, nagłówek, przyciski, licencje, opis. Opis idzie
+       na koniec, żeby przyciski i licencje mieściły się na pierwszym ekranie. */
     .hh-copy > :first-child {
       order: 0;
     }
@@ -204,13 +204,18 @@ import portrait from "@kapusz/brand/assets/kta/KTA-3.jpg";
       margin-top: 24px;
     }
 
-    .hh-copy .k-lead {
+    .hh-lic {
       order: 4;
-      margin-top: 28px;
+      margin-top: 20px;
+      padding-top: 0;
+      border-top: 0;
     }
 
-    .hh-lic {
+    .hh-copy .k-lead {
       order: 5;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--k-line-dark);
     }
 
     .hh-photo-wrap {
@@ -219,11 +224,11 @@ import portrait from "@kapusz/brand/assets/kta/KTA-3.jpg";
       margin: 20px 0 6px;
     }
 
-    /* Zdjęcie zajmuje to, co zostaje z ekranu po nawigacji, eyebrow, nagłówku i przyciskach
-       (ok. 360 px), więc przyciski zawsze są widoczne bez przewijania. */
+    /* Zdjęcie zajmuje to, co zostaje z ekranu po nawigacji, eyebrow, nagłówku, przyciskach
+       i licencjach (ok. 420 px), więc to wszystko jest widoczne bez przewijania. */
     .hh-photo {
       aspect-ratio: auto;
-      height: clamp(200px, calc(100svh - 360px), 520px);
+      height: clamp(140px, calc(100svh - 420px), 520px);
     }
 
     .hh-photo img {
