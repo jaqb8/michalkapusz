@@ -82,7 +82,7 @@ export const FORMATS = [
   },
   {
     id: "duo",
-    name: "Duo",
+    name: "Dwuosobowy",
     longName: "Trening dwuosobowy",
     players: 2,
     price: 75,
@@ -140,7 +140,7 @@ export interface Quote {
   note: string;
   players: number;
   billing: Billing;
-  /** Jedna linia do maila, np. "Duo · pakiet 10 treningów · 700 zł / os.". */
+  /** Jedna linia do maila, np. "Dwuosobowy · pakiet 10 treningów · 700 zł / os.". */
   summary: string;
 }
 

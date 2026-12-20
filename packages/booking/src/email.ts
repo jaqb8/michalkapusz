@@ -32,7 +32,7 @@ function summaryRows(request: BookingRequest): [string, string][] {
   return [
     ["Kto trenuje", `${getAudience(request.audience).name} · ${q.title}`],
     ["Wybrany trening", q.summary],
-    ["Cena", `${q.price} ${q.unit}${request.multisport ? ` · Multisport: −${MULTISPORT_DISCOUNT} zł za trening` : ""}`],
+    ["Cena", `${q.price} ${q.unit}${request.multisport ? ` · Multisport: −${MULTISPORT_DISCOUNT} zł (rabat na wynajęcie kortu)` : ""}`],
     ["Preferowane dni", listOrDash(days)],
     ["Preferowana pora", listOrDash(times)],
   ];

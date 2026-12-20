@@ -2,6 +2,8 @@
 import { defineConfig, envField } from "astro/config";
 import netlify from "@astrojs/netlify";
 import react from "@astrojs/react";
+import mdx from "@astrojs/mdx";
+import blogAssets from "./integrations/blog-assets.mjs";
 
 export default defineConfig({
   // Domena akademii; na Netlify można ją nadpisać zmienną SITE_URL.
@@ -15,7 +17,8 @@ export default defineConfig({
     imageCDN: false,
     devFeatures: { environmentVariables: false, images: true, edgeFunctions: false },
   }),
-  integrations: [react()],
+  // Blog: wpisy MDX współdzielone ze stroną trenera (src/content.config.ts), zdjęcia z jej public/.
+  integrations: [react(), mdx(), blogAssets()],
   env: {
     schema: {
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),

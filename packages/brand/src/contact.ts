@@ -27,6 +27,15 @@ export const social = {
   messenger: "https://m.me/michal.kapusz",
 } as const;
 
+/** Konta Kapusz Tennis Academy (strona akademii). */
+export const academySocial = {
+  instagram: "https://www.instagram.com/kapusz.tennis.academy/",
+  instagramHandle: "@kapusz.tennis.academy",
+  instagramDm: "https://ig.me/m/kapusz.tennis.academy",
+  facebook: "https://www.facebook.com/profile.php?id=61595180513098",
+  messenger: "https://m.me/61595180513098",
+} as const;
+
 export const addressLine = `${contact.address.street}, ${contact.address.postalCode} ${contact.address.city}`;
 
 export const sites = {
