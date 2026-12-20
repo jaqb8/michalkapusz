@@ -3,7 +3,8 @@ import { Image } from "astro:assets";
 import pzt from "@kapusz/brand/assets/pzt.png";
 import itf from "@kapusz/brand/assets/itf.jpg";
 import stadium from "../assets/stadium.jpg";
-import portrait from "../assets/michal-kapusz.jpg";
+// To samo zdjęcie Michała co w akademii (zespół trenerów).
+import portrait from "@kapusz/brand/assets/kta/KTA-3.jpg";
 ---
 
 <section class="hh">
@@ -39,7 +40,7 @@ import portrait from "../assets/michal-kapusz.jpg";
         <Image
           src={portrait}
           alt="Trener tenisa Michał Kapusz"
-          widths={[400, 540]}
+          widths={[420, 840, 1260]}
           sizes="(min-width: 960px) 420px, 80vw"
           loading="eager"
           fetchpriority="high"
