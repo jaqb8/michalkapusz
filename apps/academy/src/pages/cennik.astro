@@ -2,7 +2,6 @@
 import Base from "../layouts/Base.astro";
 import Chrome from "../components/Chrome.astro";
 import { AUDIENCES, FORMATS, MULTISPORT_DISCOUNT, PACK_SIZE, SESSION_MINUTES, courtLabel } from "@kapusz/booking";
-import { contact } from "@kapusz/brand/contact";
 
 const formats = [...FORMATS].reverse();
 const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack: format.pack }] : []);
@@ -10,7 +9,7 @@ const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack:
 
 <Base
   title="Cennik treningów tenisa we Wrocławiu | Kapusz Tennis Academy"
-  description={`Treningi tenisa od ${FORMATS[0].price} zł za osobę: indywidualnie, Duo i grupy. Porównaj ceny, pakiety ${PACK_SIZE} treningów i rabat Multisport w Kapusz Tennis Academy we Wrocławiu.`}
+  description={`Treningi tenisa od ${FORMATS[0].price} zł za osobę: indywidualnie, dwuosobowo i w grupach. Porównaj ceny, pakiety ${PACK_SIZE} treningów i rabat Multisport w Kapusz Tennis Academy we Wrocławiu.`}
 >
   <Chrome>
     <section class="k-dark price-hero" aria-labelledby="price-title">
@@ -21,7 +20,6 @@ const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack:
         </div>
         <div class="price-intro">
           <p class="k-lead">Sam na sam z trenerem, w parze albo w grupie. Wybierz, jak chcesz grać.</p>
-          <p class="price-location">{contact.address.street} · {contact.address.city}</p>
           <a class="k-link" href="/#cennik">Przejdź do konfiguratora <span class="k-chev" aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -64,7 +62,7 @@ const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack:
               <p class="k-eyebrow k-tee">Regularna gra</p>
               <h2 id="packs-title">Pakiety {PACK_SIZE} treningów</h2>
             </div>
-            <p>Pakiety po {PACK_SIZE} treningów.<br />Dostępne dla treningów 1:1 i Duo.</p>
+            <p>Pakiety po {PACK_SIZE} treningów.<br />Dostępne dla treningów 1:1 i dwuosobowych.</p>
           </div>
           <ul class="price-packs" aria-labelledby="packs-title">
             {packs.map((format) => (
@@ -88,10 +86,11 @@ const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack:
         </div>
 
         <aside class="price-multisport" aria-label="Rabat Multisport">
-          <span class="price-discount">−{MULTISPORT_DISCOUNT}<small>zł</small></span>
+          <span class="price-discount">−{MULTISPORT_DISCOUNT}<small>zł*</small></span>
           <div>
             <h2>Grasz z kartą Multisport?</h2>
             <p>Zaznacz ją w formularzu zgłoszenia — uwzględnimy rabat przy ustalaniu treningu.</p>
+            <p class="price-footnote">* Rabat dotyczy wynajęcia kortu.</p>
           </div>
         </aside>
       </div>
@@ -115,8 +114,7 @@ const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack:
 
   h1 { margin-top: 24px; }
   .price-intro .k-lead { margin: 0; }
-  .price-location { margin: 20px 0 8px; color: var(--k-gray-400); font-size: 14px; }
-  .price-intro .k-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .price-intro .k-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 24px; }
   .price-body { padding-block: 72px 112px; }
 
   .price-section-head {
@@ -160,6 +158,7 @@ const packs = formats.flatMap((format) => "pack" in format ? [{ ...format, pack:
   .price-discount small { font-family: var(--k-font-sans); font-size: 17px; font-weight: 500; }
   .price-multisport h2 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
   .price-multisport p { margin: 6px 0 0; font-size: 14px; color: var(--k-gray-300); }
+  .price-multisport .price-footnote { margin-top: 10px; font-size: 12px; color: var(--k-gray-400); }
 
   @media (max-width: 1000px) {
     .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

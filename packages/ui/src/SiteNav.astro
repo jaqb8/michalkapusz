@@ -22,9 +22,11 @@ interface Props {
   cta: NavLink;
   /** Ścieżka bieżącej strony, żeby oznaczyć aktywny link. */
   currentPath?: string;
+  /** Linki Instagram i Facebook w wysuwanym menu; domyślnie konta marki. */
+  socialLinks?: { instagram: string; facebook: string };
 }
 
-const { brand, homeHref, links, cta, currentPath, logoMark = defaultLogoMark, logoHeight = 24, hideCtaOnMobile = false, hideAtTopOnMobile = false } = Astro.props;
+const { brand, homeHref, links, cta, currentPath, logoMark = defaultLogoMark, logoHeight = 24, hideCtaOnMobile = false, hideAtTopOnMobile = false, socialLinks = social } = Astro.props;
 const normalize = (path: string) => path.replace(/\/$/, "") || "/";
 const isCurrent = (href: string) =>
   currentPath !== undefined && !href.includes("#") && normalize(href) === normalize(currentPath);
@@ -84,8 +86,8 @@ const isCurrent = (href: string) =>
       <div class="drawer-meta">
         <a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a>
         <span class="drawer-social">
-          <a href={social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a href={social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
         </span>
       </div>
     </div>

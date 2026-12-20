@@ -1,10 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Chrome from "../components/Chrome.astro";
-import { addressLine, contact } from "@kapusz/brand/contact";
-
-// TODO: przed publikacją uzupełnić dane działalności i dać tekst do weryfikacji prawnej.
-const businessName = "[Nazwa działalności, NIP]";
+import { addressLine, business, contact } from "@kapusz/brand/contact";
 ---
 
 <Base
@@ -20,7 +17,8 @@ const businessName = "[Nazwa działalności, NIP]";
 
         <h2>Administrator danych</h2>
         <p>
-          Administratorem danych jest {contact.person}, {businessName}, {addressLine}. Kontakt w sprawach danych:{" "}
+          Administratorem danych jest {business.owner}, prowadzący działalność gospodarczą pod firmą {business.name},
+          NIP {business.nip}, REGON {business.regon}, {addressLine}. Kontakt w sprawach danych:{" "}
           <a href={`mailto:${contact.email}`}>{contact.email}</a>.
         </p>
 
@@ -37,8 +35,9 @@ const businessName = "[Nazwa działalności, NIP]";
 
         <h2>Komu przekazujemy dane</h2>
         <p>
-          Wiadomości z formularza są wysyłane przez dostawcę usług poczty elektronicznej Resend (Resend, Inc.), a strona
-          jest hostowana przez Netlify, Inc. Dostawcy ci mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym na
+          Wiadomości z formularza są wysyłane przez dostawcę usług poczty elektronicznej Resend (Resend, Inc.)
+          i trafiają do naszej skrzynki przez Cloudflare (Cloudflare, Inc.) oraz Google (Gmail, Google Ireland Ltd.).
+          Strona jest hostowana przez Netlify, Inc. Dostawcy ci mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym na
           podstawie standardowych klauzul umownych Komisji Europejskiej. Nie sprzedajemy danych i nie używamy ich do
           marketingu.
         </p>
@@ -66,6 +65,8 @@ const businessName = "[Nazwa działalności, NIP]";
           i otrzymuje Twój adres IP — zgodnie z polityką prywatności Google. Wybór zapisujemy w Twojej przeglądarce
           (localStorage) i możesz go zmienić w każdej chwili przez link „Ustawienia cookies” w stopce strony.
         </p>
+
+        <p class="pp-updated">Ostatnia aktualizacja: 20 grudnia 2026 r.</p>
       </div>
     </article>
   </Chrome>
@@ -93,6 +94,12 @@ const businessName = "[Nazwa działalności, NIP]";
     font-size: 17px;
     line-height: 1.6;
     color: #424245;
+  }
+
+  .pp .pp-updated {
+    margin-top: 48px;
+    font-size: 14px;
+    color: var(--k-gray-500);
   }
 
   .pp a {

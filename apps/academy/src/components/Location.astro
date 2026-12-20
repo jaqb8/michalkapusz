@@ -1,0 +1,25 @@
+---
+import FacilityCard from "./FacilityCard.astro";
+---
+
+<!-- Gdzie trenujemy: karta obiektu z mapą. Telefon, e-mail i komunikatory są w sekcji Kontakt powyżej. -->
+<section id="obiekt" class="k-dark lc">
+  <div class="lc-in">
+    <FacilityCard />
+  </div>
+</section>
+
+<style>
+  .lc-in {
+    position: relative;
+    max-width: var(--k-container);
+    margin: 0 auto;
+    padding: 128px var(--k-gutter) 136px;
+  }
+
+  @media (max-width: 720px) {
+    .lc-in {
+      padding: 88px var(--k-gutter) 80px;
+    }
+  }
+</style>

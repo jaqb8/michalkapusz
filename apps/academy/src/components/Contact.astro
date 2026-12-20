@@ -1,13 +1,38 @@
 ---
-import FacilityCard from "./FacilityCard.astro";
+import logoAcademy from "@kapusz/brand/assets/logo-academy.webp";
+import { contact, academySocial as social } from "@kapusz/brand/contact";
+
+const channels = [
+  { href: `tel:${contact.phone}`, label: "Telefon", value: contact.phoneDisplay },
+  { href: social.instagramDm, label: "Instagram", value: social.instagramHandle, external: true },
+  { href: social.messenger, label: "Messenger", value: "Kapusz Tennis Academy", external: true },
+  { href: `mailto:${contact.email}`, label: "E-mail", value: contact.email },
+];
 ---
 
-<!-- Kontakt: gdzie trenujemy (telefon, e-mail i social media są w stopce). -->
+<!-- Kontakt: te same kanały co na kapusz-tennis.pl. -->
 <section id="kontakt" class="k-dark ct">
   <div class="ct-glow" aria-hidden="true"></div>
   <div class="k-grain-wrap" aria-hidden="true"><div class="k-grain"></div></div>
   <div class="ct-in">
-    <FacilityCard />
+    <div class="ct-head rv kids">
+      <img src={logoAcademy.src} width={logoAcademy.width} height={logoAcademy.height} alt="" class="ct-mark" loading="lazy" />
+      <h2 class="k-h2 k-h2--xl ct-h">Umów się na trening</h2>
+      <p class="k-lead ct-lead">Wybierz preferowany sposób kontaktu — odpowiemy na pytania i dobierzemy termin.</p>
+    </div>
+    <ul class="ct-list rv kids">
+      {
+        channels.map((ch) => (
+          <li>
+            <a href={ch.href} class="ct-item" {...(ch.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+              <span class="k-eyebrow">{ch.label}</span>
+              <span class="ct-value">{ch.value}</span>
+              <span class="ct-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
 
@@ -20,23 +45,104 @@ import FacilityCard from "./FacilityCard.astro";
   .ct-glow {
     position: absolute;
     left: 50%;
-    bottom: -380px;
+    /* Poświata za kartami, nie przy dolnej krawędzi: pod spodem jest ciemna sekcja obiektu, bez niej byłby widoczny szew. */
+    top: 55%;
     width: 1200px;
     height: 760px;
-    translate: -50% 0;
+    translate: -50% -50%;
     background: radial-gradient(closest-side, color-mix(in srgb, var(--k-accent) 30%, transparent), transparent);
   }
 
   .ct-in {
     position: relative;
-    max-width: var(--k-container);
+    max-width: 980px;
     margin: 0 auto;
-    padding: 128px var(--k-gutter) 136px;
+    padding: 170px var(--k-gutter) 40px;
   }
+
+  .ct-head {
+    text-align: center;
+  }
+
+  .ct-mark {
+    height: 72px;
+    width: auto;
+    margin: 0 auto;
+  }
+
+  .ct-h {
+    margin-top: 32px;
+    font-size: clamp(48px, 7.2vw, 104px);
+    line-height: 1.02;
+  }
+
+  .ct-lead {
+    max-width: 620px;
+    margin: 24px auto 0;
+  }
+
+  .ct-list {
+    margin: 64px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .ct-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ct-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 96px;
+    justify-content: center;
+    padding: 20px 56px 20px 24px;
+    border-radius: var(--k-radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    text-decoration: none;
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+
+  .ct-item:hover {
+    border-color: var(--k-accent);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .ct-value {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  .ct-arrow {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 24px;
+    color: var(--k-accent);
+    transition: right 0.25s;
+  }
+
+  .ct-item:hover .ct-arrow {
+    right: 20px;
+  }
+
 
   @media (max-width: 720px) {
     .ct-in {
-      padding: 88px var(--k-gutter) 80px;
+      padding: 104px var(--k-gutter) 24px;
     }
   }
 </style>

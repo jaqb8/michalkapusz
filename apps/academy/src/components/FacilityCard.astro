@@ -57,6 +57,7 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(`${facility.n
     <h3 class="fc-name">{facility.name}</h3>
     <p class="fc-tagline">{facility.tagline}</p>
     <p class="fc-address">{addressLine}</p>
+    <p class="fc-note">Możliwość treningów także na innych kortach.</p>
     {
       facts.length > 0 && (
         <ul class="fc-facts">
@@ -311,6 +312,12 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(`${facility.n
     margin: 20px 0 0;
     font-size: 17px;
     font-weight: 500;
+  }
+
+  .fc-note {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: var(--k-gray-400);
   }
 
   .fc-facts {

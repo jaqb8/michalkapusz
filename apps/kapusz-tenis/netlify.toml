@@ -4,8 +4,8 @@
   command = "npm run build -w @kapusz/kapusz-tenis"
   publish = "apps/kapusz-tenis/dist"
   # Bez cache (pierwszy build, zmiana katalogu, ręczny deploy) Netlify daje CACHED_COMMIT_REF = COMMIT_REF,
-  # więc wtedy zawsze buduje. Pomija deploy, gdy commit nie dotyka tej strony ani wspólnych pakietów.
-  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/kapusz-tenis packages package-lock.json"
+  # więc wtedy zawsze buduje. Pomija deploy, gdy commit nie dotyka tej strony, wspólnych pakietów ani skryptu CSP.
+  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/kapusz-tenis packages package-lock.json scripts/csp.mjs"
 
 [build.environment]
   NODE_VERSION = "22"

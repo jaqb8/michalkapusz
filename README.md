@@ -33,7 +33,7 @@ Wymagany Node 22 (`.nvmrc`). Wszystko uruchamiasz z katalogu głównego:
 - **Telefon, e-mail, adres, social media** — `packages/brand/src/contact.ts`.
 - **Wpisy bloga** — `apps/kapusz-tenis/src/content/blog/*.mdx`. Nazwa pliku to adres wpisu. Zdjęcia trafiają do `apps/kapusz-tenis/public/`, a galerię i sponsorów wstawiasz w treści przez `<Gallery images={frontmatter.gallery} />` i `<Sponsors items={frontmatter.sponsors} />`.
 - **Trenerzy akademii** — `apps/academy/src/data/team.ts`.
-- **Informacje przed zapisem (akademia)** — `apps/academy/src/data/info.ts`: punkty „jak pracujemy”, obiekt i zdjęcia, FAQ. Pole `null` nie pokazuje się na produkcji, a w dev widać w jego miejscu ramkę „Do uzupełnienia”.
+- **Informacje przed zapisem (akademia)** — `apps/academy/src/data/info.ts`: obiekt i zdjęcia, FAQ. Pole `null` nie pokazuje się na produkcji, a w dev widać w jego miejscu ramkę „Do uzupełnienia”.
 - **Cena kortu** — `COURT_PRICE` w `packages/booking/src/pricing.ts`. Dopóki jest `null`, ceny pokazują udział („¼ ceny kortu”), po uzupełnieniu kwotę za osobę.
 
 ## Formularz zgłoszeń (akademia)
@@ -49,7 +49,7 @@ Zmienne środowiskowe (Netlify → Site configuration → Environment variables;
 | Zmienna | Opis |
 | --- | --- |
 | `RESEND_API_KEY` | klucz API Resend. Lokalnie bez klucza maile są tylko wypisywane w konsoli |
-| `BOOKING_FROM` | nadawca w domenie zweryfikowanej w Resend |
+| `BOOKING_FROM` | nadawca w domenie zweryfikowanej w Resend (domyślnie `Kapusz Tennis Academy <zapisy@kapusz-tennis.pl>`) |
 | `BOOKING_TO` | skrzynka trenera (domyślnie kapusztenis@gmail.com) |
 | `SITE_URL` | publiczny adres akademii |
 
