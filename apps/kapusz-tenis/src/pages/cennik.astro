@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { FORMATS, MULTISPORT_DISCOUNT, PACK_SIZE, SESSION_MINUTES, courtLabel } from "@kapusz/booking";
-import { contact, sites } from "@kapusz/brand/contact";
+import { contact } from "@kapusz/brand/contact";
 
 // Od treningu indywidualnego do grupowego, jak w poprzednim cenniku.
 const formats = [...FORMATS].reverse();
@@ -66,12 +66,9 @@ const players = (n: number) => (n === 1 ? "1 osoba" : `${n} osoby`);
       <div class="pl-cta rv up">
         <div>
           <h2 class="pl-cta-h">Masz pytania?</h2>
-          <p class="pl-cta-p">Zadzwoń albo skonfiguruj trening w Kapusz Tennis Academy.</p>
+          <p class="pl-cta-p">Zadzwoń, odpowiem na pytania i razem ustalimy termin treningu.</p>
         </div>
-        <div class="k-actions">
-          <a class="k-pill k-pill--ink" href={`tel:${contact.phone}`}>Zadzwoń · {contact.phoneShort}</a>
-          <a class="k-link" href={`${sites.academy}/#cennik`}>Konfigurator treningu <span class="k-chev" aria-hidden="true">→</span></a>
-        </div>
+        <a class="k-pill k-pill--ink" href={`tel:${contact.phone}`}>Zadzwoń · {contact.phoneShort}</a>
       </div>
     </div>
   </section>
@@ -229,10 +226,6 @@ const players = (n: number) => (n === 1 ? "1 osoba" : `${n} osoby`);
   .pl-cta-p {
     margin: 6px 0 0;
     color: var(--k-gray-600);
-  }
-
-  .pl-cta .k-link {
-    color: var(--k-ink);
   }
 
   @media (max-width: 720px) {
