@@ -20,7 +20,7 @@ interface Props {
 const { items, spaced = false } = Astro.props;
 ---
 
-<section class="k-dark k-lines">
+<section class="k-dark k-lines stats-section">
   <div class:list={["stats rv kids", { "stats--spaced": spaced }]}>
     {
       items.map((stat) => (
@@ -74,6 +74,12 @@ const { items, spaced = false } = Astro.props;
 
 
 <style>
+  /* Kafelki przed animacją są obrócone o 90° w perspektywie i ich rzut wychodzi daleko poza ekran;
+     bez przycięcia na telefonie dało się przewijać stronę w bok. */
+  .stats-section {
+    overflow-x: clip;
+  }
+
   .stats {
     max-width: var(--k-container);
     margin: 0 auto;
