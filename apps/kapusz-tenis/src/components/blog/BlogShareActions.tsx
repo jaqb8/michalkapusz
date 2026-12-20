@@ -9,7 +9,7 @@ interface BlogShareActionsProps {
 
 type ShareStatus = { type: "success" | "error" | "loading"; message: string };
 
-const SITE_ORIGIN = "https://kapusz-tenis.pl";
+const SITE_ORIGIN = "https://kapusz-tennis.pl";
 
 function isAbortError(error: unknown) {
   return error instanceof DOMException && error.name === "AbortError";

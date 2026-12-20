@@ -16,9 +16,9 @@
   gap: 16px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--k-line-dark);
-  font-family: var(--k-font-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: var(--k-tracking-eyebrow);
   text-transform: uppercase;
 }
 
@@ -63,9 +63,15 @@
   background: var(--k-night);
 }
 
+/* Większość zdjęć jest pozioma: 4:3 nie zostawia pod i nad nimi szerokich czarnych pasów. */
 @media (max-width: 720px) {
+  .gal {
+    margin-inline: calc(-1 * var(--k-gutter));
+    border-radius: 0;
+  }
+
   .gal-figure {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 4 / 3;
   }
 }
 
@@ -147,6 +153,36 @@
   background: var(--k-accent);
 }
 
+/* Na telefonie kilkanaście kropek zawija się w dwa rzędy; zamiast nich cienki pasek postępu. */
+.gal-progress {
+  display: none;
+  height: 2px;
+  margin: 0 20px 18px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: var(--k-radius-pill);
+  overflow: hidden;
+}
+
+.gal-progress span {
+  display: block;
+  height: 100%;
+  background: var(--k-accent);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+  transition: transform 0.45s var(--k-ease-out);
+}
+
+@media (max-width: 720px) {
+  .gal-dots {
+    display: none;
+  }
+
+  .gal-progress {
+    display: block;
+    margin-top: 18px;
+  }
+}
+
 /* ---------- Udostępnianie ---------- */
 
 .share {
@@ -167,7 +203,7 @@
   min-height: 44px;
   padding: 0 20px;
   border-radius: var(--k-radius-pill);
-  border: 1px solid rgba(245, 245, 247, 0.35);
+  border: 1px solid rgba(244, 241, 236, 0.35);
   background: transparent;
   color: inherit;
   font-size: 15px;

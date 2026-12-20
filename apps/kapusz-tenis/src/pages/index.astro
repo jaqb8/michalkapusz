@@ -28,22 +28,22 @@ const latest = (await getPosts()).slice(0, 3);
       { value: 8, suffix: "+", label: ["Lat", "doświadczenia"] },
       { value: 5000, suffix: "+", label: ["Przeprowadzonych", "treningów"] },
       { value: 2, licences: true, label: ["Licencje trenerskie", "PZT i ITF"] },
-      { value: 2, label: ["Własne cykle turniejowe", "Kapusz Cup · Kapusz Tennis Tour"] },
+      { value: 2, label: ["Własne cykle turniejowe", "Kapusz Tennis Cup · Kapusz Tennis Tour"] },
     ]}
   />
   <About />
   <Offer />
   <AcademyTeaser />
-  <Testimonials title="Co mówią klienci." />
+  <Testimonials />
 
   <section class="k-snow">
     <div class="k-container k-section">
       <div class="bt-head rv">
         <div>
-          <p class="k-eyebrow fade">Blog</p>
-          <h2 class="k-h2"><span class="ln"><span>Z kortu.</span></span></h2>
+          <p class="k-eyebrow k-tee fade">Blog</p>
+          <h2 class="k-h2"><span class="ln"><span>Technika, turnieje, porady</span></span></h2>
         </div>
-        <a class="k-link fade" href="/blog/">Wszystkie wpisy <span class="k-chev">›</span></a>
+        <a class="k-link fade" href="/blog/">Wszystkie wpisy <span class="k-chev" aria-hidden="true">→</span></a>
       </div>
       <div class="bt-grid rv kids">
         {latest.map((post) => <PostCard post={post} headingLevel="h3" />)}
@@ -66,7 +66,7 @@ const latest = (await getPosts()).slice(0, 3);
   .bt-grid {
     margin-top: 56px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 20px;
   }
 </style>

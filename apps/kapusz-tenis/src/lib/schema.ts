@@ -2,7 +2,7 @@ import { contact, social } from "@kapusz/brand/contact";
 
 /** Dane strukturalne (JSON-LD) wspólne dla całej strony, przeniesione 1:1 z poprzedniej wersji. */
 
-export const SITE = "https://kapusz-tenis.pl";
+export const SITE = "https://kapusz-tennis.pl";
 export const DEFAULT_OG_IMAGE = `${SITE}/og-logo-v2.jpg`;
 
 const address = {

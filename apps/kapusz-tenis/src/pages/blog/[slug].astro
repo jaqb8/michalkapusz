@@ -52,7 +52,7 @@ const share = { slug: post.id, title: data.title, description: data.description,
   <article>
     <header class="k-dark po-head">
       <div class="po-head-in">
-        <a href="/blog/" class="k-link po-back"><span class="po-back-chev">‹</span> Blog</a>
+        <a href="/blog/" class="k-link po-back"><span class="po-back-chev" aria-hidden="true">←</span> Blog</a>
         <h1 class="po-title">{data.title}</h1>
         <p class="k-eyebrow po-meta">
           <time datetime={isoDate}>{formatDate(data.date)}</time> · {data.author}
@@ -80,7 +80,7 @@ const share = { slug: post.id, title: data.title, description: data.description,
         <Content components={{ a: ArticleLink, Sponsors, Gallery }} />
       </div>
       <footer class="po-foot">
-        <a href="/blog/" class="k-link"><span class="po-back-chev">‹</span> Wszystkie wpisy</a>
+        <a href="/blog/" class="k-link"><span class="po-back-chev" aria-hidden="true">←</span> Wszystkie wpisy</a>
         <BlogShareActions client:visible post={share} compact />
       </footer>
     </div>
@@ -148,7 +148,11 @@ const share = { slug: post.id, title: data.title, description: data.description,
 
   @media (max-width: 720px) {
     .po-head {
-      padding-top: 110px;
+      padding-top: 72px;
+    }
+
+    .po-hero {
+      margin-top: 40px;
     }
 
     .po-hero {
@@ -242,5 +246,11 @@ const share = { slug: post.id, title: data.title, description: data.description,
     text-decoration-color: var(--k-accent);
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
+  }
+
+  @media (max-width: 720px) {
+    .po-body {
+      padding-block: 48px 96px;
+    }
   }
 </style>
