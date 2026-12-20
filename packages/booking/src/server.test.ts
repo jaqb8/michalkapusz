@@ -49,7 +49,9 @@ describe("handleBookingSubmission", () => {
     expect(coach.to).toBe("coach@example.com");
     expect(coach.replyTo).toBe("anna@example.com");
     expect(coach.subject).toContain("Anna Nowak");
-    expect(coach.text).toContain("Trening dwuosobowy · pakiet 10 treningów · 700 zł / os. + ½ ceny kortu");
+    expect(coach.text).toContain("Trening: Trening dwuosobowy · pakiet 10 treningów");
+    expect(coach.text).toContain("Cena: 700 zł / os. za pakiet (70 zł za trening) + ½ ceny kortu");
+    expect(coach.text).toContain("Kto trenuje: Dorosły (18+)");
     expect(coach.text).toContain("wtorek, czwartek");
     expect(coach.text).toContain("Multisport");
 
