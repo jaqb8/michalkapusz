@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const TENIS = fileURLToPath(new URL("../../kapusz-tenis/", import.meta.url));
 const POSTS = join(TENIS, "src/content/blog");
 const PUBLIC = join(TENIS, "public");
-// Pliki spoza treści wpisów: ikona kart z wynikami Advantage (ArticleLink) i grafiki do Story.
-const EXTRA_ASSETS = ["/advantage-favicon.svg", "/brand-mark.webp", "/og-logo-v2.jpg"];
+// Plik spoza treści wpisów: ikona kart z wynikami Advantage (ArticleLink).
+const EXTRA_ASSETS = ["/advantage-favicon.svg"];
 const ASSET_PATH = /["'(](\/[\w\-./]+\.(?:webp|jpe?g|png|svg|gif|avif))["')]/gi;
 /** @type {Record<string, string>} */
 const TYPES = {

@@ -1,4 +1,6 @@
 /** Grafika 1080 × 1920 do Instagram Story w stylu marki (kolory i fonty z tokenów CSS). */
+import logoMark from "@kapusz/brand/assets/logo-mark.webp";
+import fallbackImage from "../assets/og-academy.jpg";
 
 export interface StoryPost {
   title: string;
@@ -8,8 +10,6 @@ export interface StoryPost {
 
 const STORY_WIDTH = 1080;
 const STORY_HEIGHT = 1920;
-const STORY_FALLBACK_IMAGE = "/og-logo-v2.jpg";
-const STORY_LOGO = "/brand-mark.webp";
 
 function token(name: string, fallback: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
@@ -93,18 +93,20 @@ export async function createBlogStoryBlob(post: StoryPost) {
   // Zdjęcie wpisu w górnej części, wtapiające się w czerń.
   const photoHeight = 1180;
   try {
-    const background = await loadImage(post.image ?? STORY_FALLBACK_IMAGE);
+    const background = await loadImage(post.image ?? fallbackImage.src);
     drawCover(ctx, background, 0, 0, STORY_WIDTH, photoHeight);
   } catch {
     try {
-      drawCover(ctx, await loadImage(STORY_FALLBACK_IMAGE), 0, 0, STORY_WIDTH, photoHeight);
+      drawCover(ctx, await loadImage(fallbackImage.src), 0, 0, STORY_WIDTH, photoHeight);
     } catch {
       /* zostaje czarne tło */
     }
   }
   const fadeOut = ctx.createLinearGradient(0, 0, 0, photoHeight);
-  fadeOut.addColorStop(0, "rgba(0, 0, 0, 0.55)");
-  fadeOut.addColorStop(0.25, "rgba(0, 0, 0, 0.1)");
+  // Góra mocniej przyciemniona: beżowa część znaku ginęła na jasnym tle.
+  fadeOut.addColorStop(0, "rgba(0, 0, 0, 0.85)");
+  fadeOut.addColorStop(0.18, "rgba(0, 0, 0, 0.6)");
+  fadeOut.addColorStop(0.32, "rgba(0, 0, 0, 0.1)");
   fadeOut.addColorStop(0.6, "rgba(0, 0, 0, 0.35)");
   fadeOut.addColorStop(1, black);
   ctx.fillStyle = fadeOut;
@@ -112,7 +114,7 @@ export async function createBlogStoryBlob(post: StoryPost) {
 
   // Znak i podpis marki.
   try {
-    const logo = await loadImage(STORY_LOGO);
+    const logo = await loadImage(logoMark.src);
     const h = 64;
     ctx.drawImage(logo, 80, 150, (logo.width / logo.height) * h, h);
   } catch {
@@ -120,13 +122,13 @@ export async function createBlogStoryBlob(post: StoryPost) {
   }
   ctx.fillStyle = snow;
   ctx.font = `600 34px ${sans}`;
-  ctx.fillText("Michał Kapusz", 172, 196);
+  ctx.fillText("Kapusz Tennis Academy", 172, 196);
 
   // Treść.
   ctx.fillStyle = accent;
   ctx.font = `600 26px ${sans}`;
   ctx.letterSpacing = "5px";
-  ctx.fillText("BLOG · KAPUSZ-TENIS.PL", 80, 1000);
+  ctx.fillText("BLOG · AKADEMIA.KAPUSZ-TENNIS.PL", 80, 1000);
   ctx.letterSpacing = "0px";
 
   let size = 88;
