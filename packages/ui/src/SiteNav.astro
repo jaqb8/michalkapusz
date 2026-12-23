@@ -34,7 +34,7 @@ const isCurrent = (href: string) =>
 
 <header class:list={["nav", { "nav--reveal": hideAtTopOnMobile }]} data-nav>
   <div class="nav-in">
-    <a href={homeHref} class="nav-brand">
+    <a href={homeHref} class="nav-brand" aria-label={brand}>
       <img src={logoMark.src} width={logoMark.width} height={logoMark.height} alt="" class="nav-mark" style={`height: ${logoHeight}px`} />
       <span class="nav-brandtxt">{brand}</span>
     </a>

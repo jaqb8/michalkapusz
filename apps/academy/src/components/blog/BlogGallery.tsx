@@ -4,7 +4,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import "./islands.css";
 
 interface BlogGalleryProps {
-  images: { src: string; alt: string }[];
+  images: { src: string; alt: string; srcset?: string; sizes?: string; width?: number; height?: number }[];
 }
 
 export default function BlogGallery({ images }: BlogGalleryProps) {
@@ -62,10 +62,19 @@ export default function BlogGallery({ images }: BlogGalleryProps) {
       <div className="gal-stage">
         <div className="gal-viewport" ref={emblaRef}>
           <div className="gal-track">
-            {images.map((image, index) => (
+            {images.map((image) => (
               <div className="gal-slide" key={image.src}>
                 <figure className="gal-figure">
-                  <img src={image.src} alt={image.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+                  <img
+                    src={image.src}
+                    srcSet={image.srcset}
+                    sizes={image.sizes}
+                    width={image.width}
+                    height={image.height}
+                    alt={image.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </figure>
               </div>
             ))}

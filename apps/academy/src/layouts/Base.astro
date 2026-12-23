@@ -18,9 +18,11 @@ interface Props {
   /** Własny obrazek do udostępnień (ścieżka od "/" albo pełny URL) zamiast zdjęcia z Kapusz Tennis Cup. */
   image?: string;
   type?: "website" | "article";
+  /** Nazwa podstrony w okruszkach (dane strukturalne BreadcrumbList). */
+  breadcrumb?: string;
 }
 
-const { title, description, noindex = false, image, type = "website" } = Astro.props;
+const { title, description, noindex = false, image, type = "website", breadcrumb } = Astro.props;
 const canonical = Astro.props.canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const og = await getImage({ src: ogSource, width: 1200, height: 630, fit: "cover", format: "jpg" });
 const ogUrl = image ? new URL(image, Astro.site).href : new URL(og.src, Astro.site).href;
@@ -29,8 +31,10 @@ const orgImage = new URL(og.src, Astro.site).href;
 const organization = {
   "@context": "https://schema.org",
   "@type": "SportsActivityLocation",
+  "@id": new URL("#academy", Astro.site).href,
   name: "Kapusz Tennis Academy",
-  description,
+  // Opis akademii jest stały: to dane o firmie, nie o bieżącej podstronie.
+  description: "Akademia tenisa we Wrocławiu: treningi dla dzieci, juniorów i dorosłych.",
   url: Astro.site?.href,
   telephone: contact.phone,
   email: contact.email,
@@ -46,6 +50,15 @@ const organization = {
   geo: { "@type": "GeoCoordinates", ...contact.geo },
   founder: { "@type": "Person", name: contact.person, jobTitle: "Head coach" },
   sameAs: [social.instagram, social.facebook],
+};
+
+const breadcrumbs = breadcrumb && {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Strona główna", item: Astro.site?.href },
+    { "@type": "ListItem", position: 2, name: breadcrumb, item: canonical },
+  ],
 };
 ---
 
@@ -81,7 +94,9 @@ const organization = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogUrl} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(organization)} />}
+    {breadcrumbs && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} />}
     <slot name="head" />
   </head>
   <body>
