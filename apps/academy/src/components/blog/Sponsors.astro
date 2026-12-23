@@ -1,18 +1,21 @@
 ---
+import { blogImage } from "../../lib/blogImages";
+
 interface Props {
   items?: { src: string; alt: string }[];
 }
 
 const { items = [] } = Astro.props;
 const single = items.length === 1;
+const logos = await Promise.all(items.map(async ({ src, alt }) => ({ ...(await blogImage(src, [320, 640])), alt })));
 ---
 
 {
   items.length > 0 && (
     <section class:list={["sp", { "sp--single": single }]} aria-label="Logotypy sponsorów i partnerów">
-      {items.map((sponsor) => (
+      {logos.map((logo) => (
         <div class="sp-item">
-          <img src={sponsor.src} alt={sponsor.alt} loading="lazy" decoding="async" />
+          <img {...logo} sizes="(max-width: 640px) 50vw, 240px" loading="lazy" decoding="async" />
         </div>
       ))}
     </section>

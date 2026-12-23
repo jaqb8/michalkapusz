@@ -1,11 +1,22 @@
 ---
 import BlogGallery from "./BlogGallery";
+import { blogImage } from "../../lib/blogImages";
 
 interface Props {
   images?: { src: string; alt: string }[];
 }
 
 const { images = [] } = Astro.props;
+
+const slides = await Promise.all(
+  images.map(async ({ src, alt }) => {
+    const image = await blogImage(src, [480, 800, 1200, 1600]);
+    // Zdjęcie mieści się w ramce (contain): 4:3 na telefonie, 16:10 i 720 px na desktopie, więc pionowe są wąskie.
+    const ratio = image.width && image.height ? image.width / image.height : 1.6;
+    const sizes = `(max-width: 720px) ${Math.round(Math.min(100, 75 * ratio))}vw, ${Math.round(Math.min(720, 450 * ratio))}px`;
+    return { ...image, sizes, alt };
+  }),
+);
 ---
 
-{images.length > 0 && <BlogGallery client:visible images={images} />}
+{images.length > 0 && <BlogGallery client:visible images={slides} />}

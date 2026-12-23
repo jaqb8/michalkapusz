@@ -124,7 +124,7 @@ export default function BlogShareActions({ post, compact = false }: BlogShareAct
     showStatus({ type: "loading", message: "Tworzę grafikę do Story…" });
     try {
       const blob = await createBlogStoryBlob(post);
-      const filename = `kapusz-tenis-story-${sanitizeFilename(post.slug) || "blog"}.png`;
+      const filename = `kapusz-academy-story-${sanitizeFilename(post.slug) || "blog"}.png`;
       const file = new File([blob], filename, { type: "image/png" });
 
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {

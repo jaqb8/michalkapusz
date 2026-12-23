@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { formatDate } from "../../lib/format";
+import { blogImage } from "../../lib/blogImages";
 
 interface Props {
   post: CollectionEntry<"blog">;
@@ -9,14 +10,19 @@ interface Props {
 
 const { post, headingLevel = "h2" } = Astro.props;
 const Heading = headingLevel;
+const cover = post.data.image ? await blogImage(post.data.image, [480, 800, 1200, 1600]) : undefined;
+// Kadr 16:10 z przycięciem (cover): zdjęcie szersze od kadru potrzebuje proporcjonalnie więcej pikseli.
+const crop = cover?.width && cover.height ? Math.max(1, cover.width / cover.height / 1.6) : 1;
+const sizes = `(max-width: 720px) ${Math.round(100 * crop)}vw, ${Math.round(400 * crop)}px`;
 ---
 
 <a href={`/blog/${post.id}/`} class="pc">
   {
-    post.data.image && (
+    cover && (
       <div class="pc-img zoom">
         <img
-          src={post.data.image}
+          {...cover}
+          sizes={sizes}
           alt=""
           loading="lazy"
           decoding="async"

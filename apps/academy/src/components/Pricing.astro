@@ -12,7 +12,7 @@ const priceFrom = Math.min(...FORMATS.map((format) => format.price));
       <p class="k-eyebrow k-tee fade">Cennik</p>
       <h2 class="k-h2"><span class="ln"><span>Cennik od {priceFrom}&nbsp;zł za trening</span></span></h2>
       <p class="k-lead fade pr-lead">Wybierz, kto gra i w jakim formacie — zobaczysz cenę za trening.</p>
-      <a class="k-link pr-price-link fade" href="/cennik">Pełny cennik <span class="k-chev" aria-hidden="true">→</span></a>
+      <a class="k-link pr-price-link fade" href="/cennik/">Pełny cennik <span class="k-chev" aria-hidden="true">→</span></a>
     </div>
     <div class="pr-body rv up">
       <Configurator client:visible phone={contact.phone} />

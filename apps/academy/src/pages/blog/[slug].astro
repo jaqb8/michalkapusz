@@ -8,6 +8,7 @@ import ArticleLink from "../../components/blog/ArticleLink.astro";
 import BlogShareActions from "../../components/blog/BlogShareActions";
 import { getPosts } from "../../lib/posts";
 import { formatDate } from "../../lib/format";
+import { blogImage } from "../../lib/blogImages";
 import { sites } from "@kapusz/brand/contact";
 
 export async function getStaticPaths() {
@@ -18,6 +19,11 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const data = post.data;
+const heroPath = data.featuredImage ?? data.image;
+const hero = heroPath ? await blogImage(heroPath, [640, 960, 1280, 1760, 2360]) : undefined;
+// Kadr jest przycinany (cover) do 4:3 na telefonie: szerokie zdjęcie potrzebuje więcej pikseli niż szerokość ekranu.
+const heroRatio = hero?.width && hero.height ? hero.width / hero.height : 4 / 3;
+const heroSizes = `(max-width: 720px) ${Math.round(Math.max(100, 75 * heroRatio))}vw, 1180px`;
 const isoDate = data.date.toISOString().slice(0, 10);
 // Oryginał wpisu jest na kapusz-tennis.pl; akademia pokazuje kopię i wskazuje go jako kanoniczny.
 const postUrl = `${sites.tenis}/blog/${post.id}/`;
@@ -61,10 +67,11 @@ const share = { slug: post.id, title: data.title, description: data.description,
           </div>
         </div>
         {
-          data.image && (
+          hero && (
             <div class="po-hero">
               <img
-                src={data.featuredImage ?? data.image}
+                {...hero}
+                sizes={heroSizes}
                 alt={data.title}
                 fetchpriority="high"
                 style={data.imagePosition && !data.featuredImage ? `object-position: ${data.imagePosition}` : undefined}
