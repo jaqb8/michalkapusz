@@ -448,13 +448,12 @@ const variants = ["desktop", "mobile"] as const;
       if (phase !== "lighting") return;
       phase = "pulling";
 
-      // Końcowy prostokąt szyldu na zdjęciu, zmierzony bez najazdu hero (zatrzymanego na scale(1.07))
-      // i już po ustawieniu trybu przewijania przez skrypt hero.
+      // Końcowy prostokąt szyldu na zdjęciu, zmierzony bez najazdu hero (zatrzymanego na scale(1.07)).
       const probe = settle!.animate({ transform: ["none", "none"] }, { duration: 1, fill: "forwards" });
       probe.finish();
       const a = anchor!.getBoundingClientRect();
       const s = settle!.getBoundingClientRect();
-      // Skala rodziców sceny (animacja przewijania na desktopie stoi tuż za 0%): przeliczenie na jej układ.
+      // Skala rodziców sceny (zwykle 1): przeliczenie na jej układ.
       const k = s.width / settle!.offsetWidth || 1;
       const zoom = closeW / a.width;
       const cx = a.left + a.width / 2;

@@ -4,7 +4,6 @@ import logoMark from "@kapusz/brand/assets/logo-mark.webp";
 import facility from "../assets/hero/facility.jpg";
 import facilityMobile from "../assets/hero/facility-mobile.jpg";
 import coaches from "../assets/hero/team-a2.webp";
-import { coaches as team } from "../data/team";
 import { SIGN_ANCHORS } from "./intro/neon-layout";
 import SignLight from "./intro/SignLight.astro";
 
@@ -33,22 +32,11 @@ const anchorStyle = `--x:${ax}%;--y:${ay}%;--w:${aw}%;--h:${ah}%;--mx:${amx}%;--
 // Trenerzy (team-a2.webp, proporcje 600 × 580, przezroczyste tło): kadr złożony z pojedynczych portretów,
 // Michał (KTA-3) z przodu, KTA-2-2, KTA-4 i KTA-2 w rzędzie za nim, przyciemnieni. Ten sam kadr i te same
 // proporcje na telefonie i na desktopie; szerokość (--tw) i położenie są w CSS.
-// Środki głów jako ułamek kadru (mx, my) i promień reflektora r (Michał stoi bliżej, więc jest większy).
-// Po zmianie zdjęć zmierzyć na nowo (skrypt składający kadr wypisuje środki głów).
-const heads = [
-  { mx: 0.267, my: 0.135, r: 1 },
-  { mx: 0.481, my: 0.267, r: 1.45 },
-  { mx: 0.723, my: 0.142, r: 1 },
-  { mx: 0.49, my: 0.084, r: 0.9 },
-];
 const teamImg = await getImage({ src: coaches, widths: [600, 1200, 1800, coaches.width], format: "webp" });
-// Przewijana scena: każdy trener ma swoje okno (w % przewinięcia sceny), w którym stoi w reflektorze
-// z podpisem. Okna lekko na siebie zachodzą, żeby światło przechodziło płynnie od osoby do osoby.
-const slots = team.map((coach, i) => ({ coach, ...heads[i], from: 14 + i * 19, to: 34 + i * 19 }));
 const imgSizes = "max(100vw, 160vh)";
 ---
 
-<section id="top" class="scene" data-scene>
+<section id="top" class="scene">
   <div class="stage">
     <div class="push">
       <div class="settle">
@@ -88,15 +76,6 @@ const imgSizes = "max(100vw, 160vh)";
           class="coaches"
         />
         <div class="glow" aria-hidden="true"></div>
-        {
-          slots.map((s) => (
-            <div
-              class="spot"
-              style={`--mx:${s.mx};--my:${s.my};--r:${s.r};--from:${s.from}%;--to:${s.to}%`}
-              aria-hidden="true"
-            />
-          ))
-        }
       </div>
     </div>
 
@@ -120,37 +99,12 @@ const imgSizes = "max(100vw, 160vh)";
         <a class="k-link" href="#zespol">Poznaj zespół <span class="k-chev" aria-hidden="true">→</span></a>
       </div>
     </div>
-
-    {
-      slots.map((s, i) => (
-        <div
-          class:list={["cap", { "cap--head": s.coach.headCoach }]}
-          style={`--p:${s.mx};--from:${s.from}%;--to:${s.to}%`}
-          aria-hidden="true"
-        >
-          <p class="k-eyebrow k-eyebrow--accent">
-            {String(i + 1).padStart(2, "0")} — {s.coach.role}
-          </p>
-          <p class="cap-name">{s.coach.name}</p>
-          <p class="cap-sub">{s.coach.focus}</p>
-        </div>
-      ))
-    }
-    <div class="finale" aria-hidden="true">
-      <p class="finale-h">Jeden zespół.<br /><span class="k-muted">Jedna metoda.</span></p>
-      <div class="k-actions finale-actions">
-        <a class="k-pill" href="#cennik" tabindex="-1">Zapisz się na trening</a>
-        <a class="k-link" href="#zespol" tabindex="-1">Poznaj zespół <span class="k-chev" aria-hidden="true">→</span></a>
-      </div>
-    </div>
-    <div class="cue-wrap" aria-hidden="true"><div class="cue"></div></div>
   </div>
 </section>
 
 <style>
   /* ---------- Układ sceny ---------- */
-  /* Hero ma wysokość ekranu (--hero-h), także bez przewijanej sceny (np. przeglądarki bez scroll-driven
-     animations, ograniczenie ruchu, bardzo wysokie ekrany). */
+  /* Hero ma wysokość ekranu (--hero-h). */
   .scene {
     --hero-h: max(560px, 100vh);
     position: relative;
@@ -263,19 +217,6 @@ const imgSizes = "max(100vw, 160vh)";
     animation: hero-flood 1.5s ease-in-out both;
   }
 
-  /* Reflektor na jednym trenerze (środek nieco pod głową, żeby łapał też tors); reszta zostaje w cieniu. */
-  .spot {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    background: radial-gradient(
-      ellipse calc(var(--r) * 0.19 * var(--tw)) calc(var(--r) * 0.22 * var(--tw)) at
-        calc(50% + (var(--mx) - 0.5) * var(--tw)) calc(18.2% + (var(--my) * 0.967 + var(--r) * 0.053) * var(--tw)),
-      rgba(0, 0, 0, 0) 45%,
-      rgba(0, 0, 0, 0.86) 100%
-    );
-  }
-
   .vignette {
     position: absolute;
     inset: 0;
@@ -361,96 +302,9 @@ const imgSizes = "max(100vw, 160vh)";
     color: var(--k-gray-400);
   }
 
-  .hero-actions,
-  .finale-actions {
+  .hero-actions {
     margin-top: 24px;
     justify-content: center;
-  }
-
-  .cap,
-  .finale {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .cap p {
-    margin: 0;
-  }
-
-  /* Podpis stoi pod trenerem w reflektorze: --p to środek jego głowy w ułamku szerokości kadru trenerów,
-     przycięty tak, żeby nie wyjść poza ekran. */
-  .cap {
-    --cw: 360px;
-    left: clamp(
-      calc(var(--k-gutter) + var(--cw) / 2),
-      calc(50% + (var(--p) - 0.5) * var(--tw)),
-      calc(100% - var(--k-gutter) - var(--cw) / 2)
-    );
-    bottom: 80px;
-    width: var(--cw);
-    translate: -50% 0;
-    text-align: center;
-  }
-
-  .cap--head {
-    --cw: 460px;
-  }
-
-  .cap .cap-name {
-    margin-top: 12px;
-    font-size: 40px;
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-  }
-
-  .cap--head .cap-name {
-    font-size: 56px;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-  }
-
-  .cap .cap-sub {
-    margin-top: 12px;
-    font-size: 17px;
-    line-height: 1.45;
-    color: var(--k-gray-400);
-  }
-
-  .finale {
-    left: 0;
-    right: 0;
-    bottom: 72px;
-    padding: 0 var(--k-gutter);
-    text-align: center;
-  }
-
-  .finale-h {
-    margin: 0;
-    font-size: clamp(44px, 6vw, 88px);
-    font-weight: 600;
-    line-height: 1.03;
-    letter-spacing: var(--k-tracking-tight);
-  }
-
-  .cue-wrap {
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    translate: -50% 0;
-    display: none;
-    width: 1px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: hidden;
-  }
-
-  .cue {
-    width: 1px;
-    height: 40px;
-    background: var(--k-snow);
-    animation: hero-cue 2.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
   }
 
   /* ---------- Animacje wejścia ---------- */
@@ -473,56 +327,6 @@ const imgSizes = "max(100vw, 160vh)";
 
   .rise {
     animation: hero-rise 1s var(--k-ease-out) both;
-  }
-
-  /* ---------- Tryb przewijany (desktop, przeglądarki ze scroll-driven animations) ---------- */
-  .scene.motion {
-    height: 4800px;
-    view-timeline-name: --scene;
-  }
-
-  .motion .stage {
-    --H: 100vh;
-    position: sticky;
-  }
-
-  .motion .cue-wrap {
-    display: block;
-  }
-
-  .motion .hero-copy,
-  .motion .spot,
-  .motion .cap,
-  .motion .finale,
-  .motion .push,
-  .motion .cue-wrap {
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: --scene;
-    animation-range: contain 0% contain 100%;
-  }
-
-  .motion .hero-copy {
-    animation-name: hero-out;
-  }
-  /* Reflektor i podpis grają w oknie przewinięcia danego trenera (--from, --to z atrybutu style). */
-  .motion .spot {
-    animation-name: hero-spot;
-    animation-range: contain var(--from) contain var(--to);
-  }
-  .motion .cap {
-    animation-name: hero-cap;
-    animation-range: contain var(--from) contain var(--to);
-  }
-  .motion .finale {
-    animation-name: hero-finale;
-    pointer-events: auto;
-  }
-  .motion .push {
-    animation-name: hero-push;
-  }
-  .motion .cue-wrap {
-    animation-name: hero-cue-out;
   }
 
   /* Telefon: scena ma wysokość widocznego ekranu (z paskami przeglądarki), żeby CTA było widać od razu. */
@@ -693,118 +497,4 @@ const imgSizes = "max(100vw, 160vh)";
       opacity: 1;
     }
   }
-  @keyframes hero-cue {
-    0% {
-      transform: scaleY(0);
-      transform-origin: top;
-    }
-    45% {
-      transform: scaleY(1);
-      transform-origin: top;
-    }
-    55% {
-      transform: scaleY(1);
-      transform-origin: bottom;
-    }
-    100% {
-      transform: scaleY(0);
-      transform-origin: bottom;
-    }
-  }
-  @keyframes hero-out {
-    0%,
-    5% {
-      opacity: 1;
-      transform: none;
-    }
-    13%,
-    100% {
-      opacity: 0;
-      transform: translateY(-48px);
-    }
-  }
-  /* Względem okna trenera (animation-range): wejście, przytrzymanie, wyjście. */
-  @keyframes hero-spot {
-    0% {
-      opacity: 0;
-    }
-    22%,
-    78% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-  @keyframes hero-cap {
-    0%,
-    11% {
-      opacity: 0;
-      transform: translateY(32px);
-    }
-    33%,
-    70% {
-      opacity: 1;
-      transform: none;
-    }
-    93%,
-    100% {
-      opacity: 0;
-      transform: translateY(-32px);
-    }
-  }
-  @keyframes hero-finale {
-    0%,
-    88% {
-      opacity: 0;
-      transform: translateY(32px);
-    }
-    95%,
-    100% {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes hero-push {
-    from {
-      transform: scale(1);
-    }
-    to {
-      transform: scale(1.07);
-    }
-  }
-  @keyframes hero-cue-out {
-    0%,
-    3% {
-      opacity: 1;
-    }
-    8%,
-    100% {
-      opacity: 0;
-    }
-  }
 </style>
-
-<script>
-  // Scena przewijana tylko tam, gdzie ma sens: szeroki ekran, nie za wysoki, wsparcie scroll-driven animations
-  // i brak preferencji ograniczenia ruchu. W pozostałych przypadkach hero jest statyczne.
-  const scene = document.querySelector<HTMLElement>("[data-scene]");
-  if (scene) {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      let ok = false;
-      try {
-        ok =
-          !reduce.matches &&
-          window.innerHeight < 1400 &&
-          window.innerWidth > 900 &&
-          CSS.supports("animation-timeline: view()");
-      } catch {
-        ok = false;
-      }
-      scene.classList.toggle("motion", ok);
-    };
-    update();
-    window.addEventListener("resize", update);
-  }
-</script>
