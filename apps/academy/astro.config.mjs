@@ -19,6 +19,11 @@ export default defineConfig({
   }),
   // Blog: wpisy MDX współdzielone ze stroną trenera (src/content.config.ts), zdjęcia z jej public/.
   integrations: [react(), mdx(), blogAssets()],
+  // Skrypty komponentów zawsze jako osobne pliki, nigdy inline: CSP przepuszcza je przez 'self', więc działają także
+  // wtedy, gdy Netlify poda nagłówek z hashami z innego buildu (tak przestało się otwierać okno trenera).
+  vite: {
+    build: { assetsInlineLimit: (file) => (/\.m?js$/.test(file) ? false : undefined) },
+  },
   env: {
     schema: {
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
