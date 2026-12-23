@@ -107,6 +107,9 @@ const factRows = (coach: Coach): [string, string][] => {
                 widths={[480, 720, 960]}
                 sizes="(max-width: 720px) 100vw, 460px"
                 loading="lazy"
+                decoding="sync"
+                fetchpriority="low"
+                data-team-full
                 style={coach.photoPosition ? `object-position:${coach.photoPosition}` : undefined}
               />
               {coach.headCoach && <span class="team-badge">Head coach</span>}
@@ -721,6 +724,14 @@ const factRows = (coach: Coach): [string, string][] => {
     const dprev = dialog.querySelector<HTMLButtonElement>("[data-team-dprev]");
     const dnext = dialog.querySelector<HTMLButtonElement>("[data-team-dnext]");
     const phone = window.matchMedia("(max-width: 720px)");
+
+    // Zdjęcia w zamkniętym oknie są leniwe, więc same pobrałyby się dopiero po otwarciu (czarne tło przez chwilę).
+    // Pobieramy je z niskim priorytetem zaraz po załadowaniu strony, żeby nie konkurowały ze zdjęciami hero.
+    const preload = () =>
+      dialog.querySelectorAll<HTMLImageElement>("[data-team-full]").forEach((img) => (img.loading = "eager"));
+    if (document.readyState === "complete") preload();
+    else window.addEventListener("load", preload, { once: true });
+
     let shown = 0;
     let opener: HTMLElement | null = null;
 
